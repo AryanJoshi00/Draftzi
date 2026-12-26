@@ -1,163 +1,81 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { loadProfile } from "../lib/store";
+import { useEscape } from "../hooks/useEscape";
 import "../styles/Navbar.css";
 
+const LINKS = [
+  ["/", "Home"],
+  ["/features", "Features"],
+  ["/pricing", "Pricing"],
+  ["/about", "About"],
+  ["/contact", "Contact"],
+];
+
+const APP_PAGES = [
+  "/dashboard", "/client-vault", "/documents-overview", "/compliance-calendar", "/notifications",
+  "/profile-settings", "/upgrade-plan", "/account-settings", "/help", "/drafting",
+];
+
 export default function Navbar() {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = () => setIsMenuOpen(false);
+  useEscape(isMenuOpen, closeMenu);
 
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
+  const inApp = APP_PAGES.includes(pathname);
+  const [authPath, authLabel] = inApp || loadProfile() ? ["/dashboard", "Dashboard"] : ["/signup", "Login"];
+  const showAuth = pathname !== authPath;
 
-  const handleLogoClick = () => {
-    navigate("/");
-    setIsMenuOpen(false);
-  };
-
-  const handleNavClick = (path) => {
-    navigate(path);
-    setIsMenuOpen(false);
-  };
+  const renderLinks = (className) =>
+    LINKS.map(([path, label]) => (
+      <Link
+        key={path}
+        to={path}
+        className={`${className} ${pathname === path ? "active" : ""}`}
+        aria-current={pathname === path ? "page" : undefined}
+        onClick={closeMenu}
+      >
+        {label}
+      </Link>
+    ));
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Main">
       <div className="navbar-container">
-        {/* Logo */}
-        <div className="navbar-logo" onClick={handleLogoClick}>
+        <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <div className="navbar-icon">
-            <img src="/logo.png" alt="Draftzi logo" className="navbar-logo-img" />
+            <img src="/logo.png" alt="" className="navbar-logo-img" />
           </div>
           <span>Draftzi</span>
-        </div>
+        </Link>
 
-        {/* Desktop Navigation */}
-        <div className="navbar-links">
-          <a
-            href="#"
-            className={`nav-link ${isActive("/") ? "active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              const hasProfile = !!localStorage.getItem('userProfile');
-              handleNavClick(hasProfile ? "/dashboard" : "/");
-            }}
-          >
-            Home
-          </a>
-          <a 
-            href="#" 
-            className={`nav-link ${isActive("/features") ? "active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("/features");
-            }}
-          >
-            Features
-          </a>
-          <a 
-            href="#" 
-            className={`nav-link ${isActive("/pricing") ? "active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("/pricing");
-            }}
-          >
-            Pricing
-          </a>
-          <a 
-            href="#" 
-            className={`nav-link ${isActive("/about") ? "active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("/about");
-            }}
-          >
-            About
-          </a>
-          <a 
-            href="#" 
-            className={`nav-link ${isActive("/contact") ? "active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick("/contact");
-            }}
-          >
-            Contact
-          </a>
-        </div>
+        <div className="navbar-links">{renderLinks("nav-link")}</div>
 
-        {/* Auth Buttons - hidden on dashboard */}
-        {!["/dashboard","/client-vault","/documents-overview","/compliance-calendar","/notifications","/profile-settings","/upgrade-plan","/account-settings","/help"].includes(location.pathname) && (
+        {showAuth && (
           <div className="navbar-auth">
-            <button className="auth-btn login-btn" onClick={() => handleNavClick("/signup")}>Login</button>
+            <Link className="auth-btn login-btn" to={authPath}>{authLabel}</Link>
           </div>
         )}
 
-        {/* Mobile Menu Button */}
         <button
           className="mobile-menu-btn"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <span className={`hamburger ${isMenuOpen ? "open" : ""}`}></span>
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      <div className={`mobile-menu ${isMenuOpen ? "open" : ""}`}>
-        <a
-          href="#"
-          className={`mobile-nav-link ${isActive("/") ? "active" : ""}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("/");
-          }}
-        >
-          Home
-        </a>
-        <a 
-          href="#" 
-          className={`mobile-nav-link ${isActive("/features") ? "active" : ""}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("/features");
-          }}
-        >
-          Features
-        </a>
-        <a 
-          href="#" 
-          className={`mobile-nav-link ${isActive("/pricing") ? "active" : ""}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("/pricing");
-          }}
-        >
-          Pricing
-        </a>
-        <a 
-          href="#" 
-          className={`mobile-nav-link ${isActive("/about") ? "active" : ""}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("/about");
-          }}
-        >
-          About
-        </a>
-        <a 
-          href="#" 
-          className={`mobile-nav-link ${isActive("/contact") ? "active" : ""}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("/contact");
-          }}
-        >
-          Contact
-        </a>
-        <div className="mobile-auth">
-          <button className="auth-btn login-btn" onClick={() => handleNavClick("/signup")}>Login</button>
-        </div>
+      <div id="mobile-menu" className={`mobile-menu ${isMenuOpen ? "open" : ""}`}>
+        {renderLinks("mobile-nav-link")}
+        {showAuth && (
+          <div className="mobile-auth">
+            <Link className="auth-btn login-btn" to={authPath} onClick={closeMenu}>{authLabel}</Link>
+          </div>
+        )}
       </div>
     </nav>
   );

@@ -16,7 +16,7 @@ export default function HowItWorks() {
         <div className="how-it-works-header stagger-item">
           <h2 className="how-it-works-title">How It Works</h2>
           <p className="how-it-works-subtitle">
-            Three simple steps to professional documents
+            Three simple steps to a first draft
           </p>
         </div>
 
@@ -28,7 +28,7 @@ export default function HowItWorks() {
             </div>
             <h3 className="step-title">Pick a Document</h3>
             <p className="step-description">
-              Choose from 50+ professionally crafted templates for legal, HR, and compliance needs.
+              Choose from legal, HR and compliance document types.
             </p>
           </div>
 
@@ -41,9 +41,9 @@ export default function HowItWorks() {
             <div className="step-icon">
               <Sparkles size={32} />
             </div>
-            <h3 className="step-title">Auto-Fill Magic</h3>
+            <h3 className="step-title">Answer the Questions</h3>
             <p className="step-description">
-              Our AI-powered vault pre-loads your data and customizes the document to your specific requirements.
+              One question at a time. Start from a saved client and their details are filled in.
             </p>
           </div>
 
@@ -56,9 +56,9 @@ export default function HowItWorks() {
             <div className="step-icon">
               <Download size={32} />
             </div>
-            <h3 className="step-title">Download & Share</h3>
+            <h3 className="step-title">Edit & Download</h3>
             <p className="step-description">
-              Get your legally sound, professionally formatted document ready for immediate use.
+              Read your draft, change the wording and download it for Word. Have a lawyer review it before you sign.
             </p>
           </div>
         </div>

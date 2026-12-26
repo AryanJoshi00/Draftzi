@@ -13,13 +13,28 @@ import {
   FaUser,
 } from "react-icons/fa";
 import "../styles/DocumentsOverview.css";
+import DocumentDialog from "./DocumentDialog";
+import { loadDocuments, saveDocuments } from "../lib/store";
+import { parseLocalDate, toISODate } from "../lib/dates";
+import { downloadDocument, getDocumentType } from "../lib/documentText";
+
+const MISSING_TEXT = "The text of this document was not saved by an earlier version of Draftzi. Draft it again, or type it here with Edit.";
+const STATUSES = ["Draft", "In Review", "Approved", "Rejected"];
+const OLD_STATUSES = { "Pending Review": "In Review", Completed: "Approved", Unapproved: "Rejected" };
+const withText = (doc) => ({
+  ...doc,
+  status: OLD_STATUSES[doc.status] || doc.status || "Draft",
+  type: getDocumentType(doc.title),
+  content: doc.content ?? MISSING_TEXT,
+});
 
 export default function DocumentsOverview() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState("all");
-  const [documents, setDocuments] = useState([]);
+  const [documents, setDocuments] = useState(() => loadDocuments().map(withText));
+  const [openDocument, setOpenDocument] = useState(null); // { id, editing }
   const [showTour, setShowTour] = useState(false);
   const justGenerated = location.state?.justGenerated;
   const tourSeen = (typeof window !== 'undefined') && localStorage.getItem('documentsTourSeen') === 'true';
@@ -30,14 +45,25 @@ export default function DocumentsOverview() {
     }
   }, [justGenerated, tourSeen]);
 
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('generatedDocuments') || '[]');
-      setDocuments(stored);
-    } catch {
-      setDocuments([]);
+  const updateDocuments = (next) => {
+    setDocuments(next);
+    saveDocuments(next);
+  };
+
+  const documentTypes = [...new Set(documents.map((doc) => doc.type))].sort();
+  const thisMonth = toISODate().slice(0, 7);
+  const activeDocument = documents.find((doc) => doc.id === openDocument?.id);
+
+  const handleSaveText = (content) => {
+    updateDocuments(documents.map((doc) => (doc.id === activeDocument.id ? { ...doc, content, lastModified: toISODate() } : doc)));
+    setOpenDocument({ id: activeDocument.id, editing: false });
+  };
+
+  const handleDelete = (doc) => {
+    if (window.confirm(`Delete "${doc.title}" for ${doc.client}? This cannot be undone.`)) {
+      updateDocuments(documents.filter((d) => d.id !== doc.id));
     }
-  }, []);
+  };
 
   const filteredDocuments = documents.filter((doc) => {
     const matchesSearch =
@@ -53,33 +79,8 @@ export default function DocumentsOverview() {
     navigate("/dashboard");
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case "Approved":
-      case "Completed":
-        return "#10b981"; // Green
-      case "Pending Review":
-      case "In Review":
-        return "#f59e0b"; // Yellow
-      case "Unapproved":
-        return "#dc2626"; // Red
-      case "Draft":
-      default:
-        return "#ffffff"; // White (default created)
-    }
-  };
-
   const handleStatusChange = (documentId, newStatus) => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('generatedDocuments') || '[]');
-      const updated = stored.map((d) => 
-        d.id === documentId ? { ...d, status: newStatus } : d
-      );
-      localStorage.setItem('generatedDocuments', JSON.stringify(updated));
-      setDocuments(updated);
-    } catch (error) {
-      console.error('Error updating document status:', error);
-    }
+    updateDocuments(documents.map((d) => (d.id === documentId ? { ...d, status: newStatus } : d)));
   };
 
   return (
@@ -106,6 +107,7 @@ export default function DocumentsOverview() {
             <input
               type="text"
               placeholder="Search documents..."
+              aria-label="Search documents"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="search-input"
@@ -114,14 +116,13 @@ export default function DocumentsOverview() {
           <div className="filter-container">
             <FaFilter className="filter-icon" />
             <select
+              aria-label="Filter by type"
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="filter-select"
             >
               <option value="all">All Types</option>
-              <option value="contract">Contract</option>
-              <option value="agreement">Agreement</option>
-              <option value="policy">Policy</option>
+              {documentTypes.map((type) => <option key={type} value={type}>{type}</option>)}
             </select>
           </div>
         </div>
@@ -133,7 +134,7 @@ export default function DocumentsOverview() {
               <FaFileAlt />
             </div>
             <div className="stat-content">
-              <h3>Total Documents</h3>
+              <p className="stat-name">Total Documents</p>
               <p className="stat-number">{documents.length}</p>
             </div>
           </div>
@@ -142,14 +143,10 @@ export default function DocumentsOverview() {
               <FaCalendarAlt />
             </div>
             <div className="stat-content">
-              <h3>This Month</h3>
+              <p className="stat-name">This Month</p>
               <p className="stat-number">
                 {
-                  documents.filter(
-                    (doc) =>
-                      new Date(doc.createdDate).getMonth() ===
-                      new Date().getMonth()
-                  ).length
+                  documents.filter((doc) => doc.createdDate.startsWith(thisMonth)).length
                 }
               </p>
             </div>
@@ -159,7 +156,7 @@ export default function DocumentsOverview() {
               <FaUser />
             </div>
             <div className="stat-content">
-              <h3>Active Clients</h3>
+              <p className="stat-name">Active Clients</p>
               <p className="stat-number">
                 {new Set(documents.map((doc) => doc.client)).size}
               </p>
@@ -186,6 +183,14 @@ export default function DocumentsOverview() {
               <div className="header-cell">Actions</div>
             </div>
             <div className="table-body">
+              {filteredDocuments.length === 0 && (
+                <div className="documents-empty">
+                  <p>{documents.length ? "No documents match your search." : "You haven't drafted anything yet."}</p>
+                  {documents.length === 0 && (
+                    <button className="tour-primary" onClick={() => navigate("/drafting")}>Draft a document</button>
+                  )}
+                </div>
+              )}
               {filteredDocuments.map((document, idx) => (
                 <div key={document.id} className={`table-row ${(justGenerated && !tourSeen && idx === 0) ? 'tour-highlight' : ''}`}>
                   <div className="table-cell document-info">
@@ -193,82 +198,46 @@ export default function DocumentsOverview() {
                       <FaFileAlt />
                     </div>
                     <div className="document-details">
-                      <h4 className="document-title">{document.title}</h4>
-                      <p className="document-size">{document.size}</p>
+                      <h3 className="document-title">{document.title}</h3>
+                      <p className="document-size">Edited {parseLocalDate(document.lastModified || document.createdDate).toLocaleDateString("en-IN")}</p>
                     </div>
                   </div>
-                  <div className="table-cell">
+                  <div className="table-cell" data-label="Type">
                     <span className="document-type">{document.type}</span>
                   </div>
-                  <div className="table-cell">
+                  <div className="table-cell" data-label="Client">
                     <span className="client-name">{document.client}</span>
                   </div>
-                  <div className="table-cell">
+                  <div className="table-cell" data-label="Created">
                     <span className="created-date">
-                      {new Date(document.createdDate).toLocaleDateString()}
+                      {parseLocalDate(document.createdDate).toLocaleDateString("en-IN")}
                     </span>
                   </div>
-                  <div className="table-cell">
-                    <span
-                      className="status-badge"
-                      style={{
-                        backgroundColor: getStatusColor(document.status),
-                        color: document.status === 'Draft' || !document.status ? '#1a1a1a' : '#ffffff',
-                        border: (document.status === 'Draft' || !document.status) ? '2px solid #e2e8f0' : 'none'
-                      }}
+                  <div className="table-cell" data-label="Status">
+                    <select
+                      className="status-select"
+                      data-status={document.status}
+                      aria-label={`Status of ${document.title} for ${document.client}`}
+                      value={document.status}
+                      onChange={(e) => handleStatusChange(document.id, e.target.value)}
                     >
-                      {document.status || 'Draft'}
-                    </span>
+                      {STATUSES.map((status) => <option key={status}>{status}</option>)}
+                    </select>
                   </div>
-                  <div className="table-cell">
+                  <div className="table-cell" data-label="Actions">
                     <div className="action-buttons">
-                      <button className="action-btn view" title="View">
+                      <button className="action-btn view" title="View" aria-label={`View ${document.title} for ${document.client}`} onClick={() => setOpenDocument({ id: document.id, editing: false })}>
                         <FaEye />
                       </button>
-                      <button className="action-btn edit" title="Edit">
+                      <button className="action-btn edit" title="Edit" aria-label={`Edit ${document.title} for ${document.client}`} onClick={() => setOpenDocument({ id: document.id, editing: true })}>
                         <FaEdit />
                       </button>
-                      <button className="action-btn download" title="Download">
+                      <button className="action-btn download" title="Download" aria-label={`Download ${document.title} for ${document.client}`} onClick={() => downloadDocument(document)}>
                         <FaDownload />
                       </button>
-                      <button className="action-btn delete" title="Delete">
+                      <button className="action-btn delete" title="Delete" aria-label={`Delete ${document.title} for ${document.client}`} onClick={() => handleDelete(document)}>
                         <FaTrash />
                       </button>
-                      {/* Status Action Buttons */}
-                      <div className="status-action-buttons">
-                        <button
-                          className="status-btn white"
-                          title="Set as Draft (Default)"
-                          onClick={() => handleStatusChange(document.id, 'Draft')}
-                          style={{ backgroundColor: '#ffffff', color: '#1a1a1a', border: '2px solid #e2e8f0' }}
-                        >
-                          Draft
-                        </button>
-                        <button
-                          className="status-btn yellow"
-                          title="Set as Pending Review"
-                          onClick={() => handleStatusChange(document.id, 'Pending Review')}
-                          style={{ backgroundColor: '#f59e0b', color: '#ffffff' }}
-                        >
-                          Review
-                        </button>
-                        <button
-                          className="status-btn green"
-                          title="Approve"
-                          onClick={() => handleStatusChange(document.id, 'Approved')}
-                          style={{ backgroundColor: '#10b981', color: '#ffffff' }}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          className="status-btn red"
-                          title="Unapprove"
-                          onClick={() => handleStatusChange(document.id, 'Unapproved')}
-                          style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
-                        >
-                          Reject
-                        </button>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -277,25 +246,36 @@ export default function DocumentsOverview() {
           </div>
         </div>
 
+        {activeDocument && (
+          <DocumentDialog
+            key={`${activeDocument.id}-${openDocument.editing}`}
+            document={activeDocument}
+            editing={openDocument.editing}
+            onEdit={() => setOpenDocument({ id: activeDocument.id, editing: true })}
+            onSave={handleSaveText}
+            onClose={() => setOpenDocument(null)}
+          />
+        )}
+
         {/* First-run tutorial modal */}
         {showTour && (
           <div className="tour-overlay" role="dialog" aria-modal="true" onClick={() => {
             setShowTour(false);
-            try { localStorage.setItem('documentsTourSeen', 'true'); } catch {}
+            try { localStorage.setItem('documentsTourSeen', 'true'); } catch { /* storage blocked */ }
           }}>
             <div className="tour-modal" onClick={(e) => e.stopPropagation()}>
               <h3>Review & Approve</h3>
               <ol className="tour-steps">
                 <li>Open the latest document (highlighted).</li>
                 <li>Skim key details for accuracy.</li>
-                <li>Click <strong>Approve</strong> to finalize.</li>
+                <li>Set its status to <strong>Approved</strong> to finalize.</li>
               </ol>
               <div className="tour-actions">
                 <button
                   className="tour-primary"
                   onClick={() => {
                     setShowTour(false);
-                    try { localStorage.setItem('documentsTourSeen', 'true'); } catch {}
+                    try { localStorage.setItem('documentsTourSeen', 'true'); } catch { /* storage blocked */ }
                   }}
                 >
                   Got it

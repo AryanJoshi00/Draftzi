@@ -1,6 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend, AreaChart, Area } from "recharts";
+import { clearProfile, loadClients, loadDeadlines, loadDocuments, loadProfile } from "../lib/store";
+import { daysFromToday, daysUntil, describeDue, formatLongDate } from "../lib/dates";
+import { pressable } from "../lib/pressable";
+import { useEscape } from "../hooks/useEscape";
 import {
   FaUser,
   FaTimes,
@@ -16,9 +19,20 @@ import {
   FaSignOutAlt,
 } from "react-icons/fa";
 import "../styles/Dashboard.css";
-import lawyerImage from "@assets/images/lawyer.png";
-import hrwomanImage from "@assets/images/HRwoman.png";
-import cacsImage from "@assets/images/cacs.png";
+import lawyerImage from "@assets/images/lawyer.webp";
+import hrwomanImage from "@assets/images/HRwoman.webp";
+import cacsImage from "@assets/images/cacs.webp";
+
+const GrowthChart = lazy(() => import("./GrowthChart"));
+
+// Running total at the end of each of the last 8 weeks
+const weeklyTotals = (dates, key) =>
+  Array.from({ length: 8 }, (_, i) => {
+    const weekEnd = daysFromToday(-7 * (7 - i));
+    return { label: `Week ${i + 1}`, [key]: dates.filter((date) => date <= weekEnd).length };
+  });
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // Custom hook for number animation
 const useCountAnimation = (endValue, duration = 1500, delay = 0) => {
@@ -73,9 +87,7 @@ export default function Dashboard() {
   const location = useLocation();
   const navigate = useNavigate();
   const userProfileState = location.state?.userProfile;
-  const storedProfile = (() => {
-    try { return JSON.parse(localStorage.getItem('userProfile') || 'null'); } catch { return null; }
-  })();
+  const storedProfile = loadProfile();
   const userProfile = userProfileState || storedProfile;
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -86,17 +98,20 @@ export default function Dashboard() {
   const sidebarRef = useRef(null);
   const overlayRef = useRef(null);
 
-  // Constants for metrics
+  const [clients] = useState(loadClients);
+  const [documents] = useState(loadDocuments);
+  const [deadlines] = useState(() =>
+    loadDeadlines()
+      .filter((d) => daysUntil(d.date) >= 0)
+      .sort((a, b) => a.date.localeCompare(b.date))
+  );
+  const dueThisWeek = deadlines.filter((d) => daysUntil(d.date) <= 7).length;
+  const awaitingReview = documents.filter((d) => d.status !== "Approved").length;
   const METRICS = {
-    totalClients: 153,
-    documentsGenerated: 263,
-    upcomingDeadlines: 3,
+    totalClients: clients.length,
+    documentsGenerated: documents.length,
+    upcomingDeadlines: deadlines.length,
   };
-
-  const SAVED_TIME = 134;
-
-  // Custom hook for the saved time animation
-  const { currentValue: animatedSavedTime } = useCountAnimation(SAVED_TIME, 2000, 500);
 
   // Trigger animations on page load
   useEffect(() => {
@@ -130,24 +145,15 @@ export default function Dashboard() {
     };
   }, []);
 
-  // Brand colors for charts
-  const BRAND = {
-    primary: "#60a5fa",
-    secondary: "#f472b6",
-    grid: "#e5e7eb",
-    axis: "#9ca3af",
-  };
-
-  // Cumulative weekly data to match totals: clients 153, documents 263
-  const weeklyClientGrowth = [12, 27, 45, 65, 89, 117, 133, 153].map((v, i) => ({ label: `Week ${i + 1}`, clients: v }));
-  const weeklyDocumentsGrowth = [20, 44, 70, 100, 136, 178, 226, 263].map((v, i) => ({ label: `Week ${i + 1}`, documents: v }));
-
-  const weeklyOverallGrowth = weeklyClientGrowth;
+  const weeklyClientGrowth = weeklyTotals(clients.map((c) => c.joinDate), "clients");
+  const weeklyDocumentsGrowth = weeklyTotals(documents.map((d) => d.createdDate), "documents");
 
   // Handle sidebar toggle
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
+
+  useEscape(isSidebarOpen, () => setIsSidebarOpen(false));
 
   // Handle metric card selection
   const handleMetricSelect = (metricKey) => {
@@ -210,6 +216,7 @@ export default function Dashboard() {
         navigate("/help");
         break;
       case "logout":
+        clearProfile();
         navigate("/");
         break;
       default:
@@ -221,13 +228,14 @@ export default function Dashboard() {
   return (
     <div className="dashboard-page-wrapper">
       <div className="dashboard-container">
+        <h1 className="sr-only">Dashboard</h1>
         {/* Left Section - Profile and Metrics */}
         <div className="dashboard-left">
           {/* Profile Icon */}
           <div className="profile-section">
-            <div className="profile-icon" onClick={toggleSidebar}>
+            <div className="profile-icon" {...pressable(toggleSidebar)} aria-label="Open profile menu" aria-expanded={isSidebarOpen}>
               <FaUser />
-              <div className="notification-dot"></div>
+              {dueThisWeek > 0 && <div className="notification-dot"></div>}
             </div>
           </div>
 
@@ -237,7 +245,8 @@ export default function Dashboard() {
               className={`metric-card ${
                 selectedMetric === "totalClients" ? "selected" : ""
               } ${hasPageLoaded ? "loaded" : ""}`}
-              onClick={() => handleMetricSelect("totalClients")}
+              {...pressable(() => handleMetricSelect("totalClients"))}
+              aria-pressed={selectedMetric === "totalClients"}
             >
               <div className="metric-icon">
                 <FaUser />
@@ -253,7 +262,8 @@ export default function Dashboard() {
               className={`metric-card ${
                 selectedMetric === "documentsGenerated" ? "selected" : ""
               } ${hasPageLoaded ? "loaded" : ""}`}
-              onClick={() => handleMetricSelect("documentsGenerated")}
+              {...pressable(() => handleMetricSelect("documentsGenerated"))}
+              aria-pressed={selectedMetric === "documentsGenerated"}
             >
               <div className="metric-icon">
                 <FaFileAlt />
@@ -270,7 +280,8 @@ export default function Dashboard() {
               className={`metric-card ${
                 selectedMetric === "upcomingDeadlines" ? "selected" : ""
               } ${hasPageLoaded ? "loaded" : ""}`}
-              onClick={() => handleMetricSelect("upcomingDeadlines")}
+              {...pressable(() => handleMetricSelect("upcomingDeadlines"))}
+              aria-pressed={selectedMetric === "upcomingDeadlines"}
             >
               <div className="metric-icon">
                 <FaCalendarAlt />
@@ -299,29 +310,15 @@ export default function Dashboard() {
                   <h2 className="section-title">Client Summary</h2>
                   <p className="chart-subtitle">Last 8 weeks</p>
                   <div style={{ width: '100%', height: '220px' }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={weeklyClientGrowth} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="colorPrimaryClients" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={BRAND.primary} stopOpacity={0.35}/>
-                            <stop offset="95%" stopColor={BRAND.primary} stopOpacity={0}/>
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid stroke={BRAND.grid} strokeDasharray="3 3" />
-                        <XAxis dataKey="label" stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                        <YAxis stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                        <Tooltip />
-                        <Legend verticalAlign="bottom" height={24} wrapperStyle={{ fontSize: 12 }} />
-                        <Area type="monotone" dataKey="clients" name="Total clients" stroke={BRAND.primary} fillOpacity={1} fill="url(#colorPrimaryClients)" strokeWidth={2} />
-                      </AreaChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={null}>
+                      <GrowthChart data={weeklyClientGrowth} dataKey="clients" name="Total clients" />
+                    </Suspense>
                   </div>
                   <div className="summary-section">
                     <h3>Summary</h3>
                     <ul className="summary-list">
-                      <li>Client growth trending upward over the last 8 weeks.</li>
-                      <li>Average read rate improving week-over-week.</li>
-                      <li>Most active clients: Aryan & Co., Kevin Law Associates.</li>
+                      <li>{plural(clients.length, "client")} in your vault</li>
+                      <li>{plural(weeklyClientGrowth[7].clients - weeklyClientGrowth[3].clients, "client")} added in the last 4 weeks</li>
                     </ul>
                   </div>
                   <button
@@ -338,29 +335,16 @@ export default function Dashboard() {
                   <h2 className="section-title">Documents Overview</h2>
                   <p className="chart-subtitle">Last 8 weeks</p>
                   <div style={{ width: '100%', height: '220px' }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={weeklyDocumentsGrowth} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="colorPrimaryDocs" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={BRAND.primary} stopOpacity={0.35}/>
-                            <stop offset="95%" stopColor={BRAND.primary} stopOpacity={0}/>
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid stroke={BRAND.grid} strokeDasharray="3 3" />
-                        <XAxis dataKey="label" stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                        <YAxis stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                        <Tooltip />
-                        <Legend verticalAlign="bottom" height={24} wrapperStyle={{ fontSize: 12 }} />
-                        <Area type="monotone" dataKey="documents" name="Total documents" stroke={BRAND.primary} fillOpacity={1} fill="url(#colorPrimaryDocs)" strokeWidth={2} />
-                      </AreaChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={null}>
+                      <GrowthChart data={weeklyDocumentsGrowth} dataKey="documents" name="Total documents" />
+                    </Suspense>
                   </div>
                   <div className="summary-section">
                     <h3>Summary</h3>
                     <ul className="summary-list">
-                      <li>Total documents generated this month: 263</li>
-                      <li>Reads trending up alongside generation volume.</li>
-                      <li>Average generation time: 2.3 minutes per document</li>
+                      <li>{plural(documents.length, "document")} drafted in total</li>
+                      <li>{plural(weeklyDocumentsGrowth[7].documents - weeklyDocumentsGrowth[3].documents, "document")} drafted in the last 4 weeks</li>
+                      <li>{plural(awaitingReview, "document")} not yet approved</li>
                     </ul>
                   </div>
                   <div className="cta-buttons">
@@ -385,34 +369,22 @@ export default function Dashboard() {
                 <>
                   <h2 className="section-title">Compliance Deadlines</h2>
                   <div className="deadlines-preview">
-                    <div className="deadline-item urgent">
-                      <div className="deadline-info">
-                        <h4>Contract Renewal - Aryan & Co.</h4>
-                        <p>Due: Jan 26, 2024 (1 day remaining)</p>
+                    {deadlines.length === 0 && <p>No upcoming deadlines.</p>}
+                    {deadlines.slice(0, 3).map((d) => (
+                      <div className={`deadline-item ${daysUntil(d.date) <= 1 ? "urgent" : ""}`} key={d.id}>
+                        <div className="deadline-info">
+                          <h4>{d.type} - {d.client}</h4>
+                          <p>Due: {formatLongDate(d.date)} ({describeDue(d.date)})</p>
+                        </div>
+                        <div className={`priority-indicator ${d.priority}`} title={`${d.priority} priority`}></div>
                       </div>
-                      <div className="priority-indicator high"></div>
-                    </div>
-                    <div className="deadline-item">
-                      <div className="deadline-info">
-                        <h4>Compliance Report Submission</h4>
-                        <p>Due: Jan 28, 2024 (3 days remaining)</p>
-                      </div>
-                      <div className="priority-indicator medium"></div>
-                    </div>
-                    <div className="deadline-item">
-                      <div className="deadline-info">
-                        <h4>Privacy Policy Update</h4>
-                        <p>Due: Feb 1, 2024 (6 days remaining)</p>
-                      </div>
-                      <div className="priority-indicator low"></div>
-                    </div>
+                    ))}
                   </div>
                   <div className="summary-section">
                     <h3>Summary</h3>
                     <ul className="summary-list">
-                      <li>3 deadlines approaching in the next 7 days</li>
-                      <li>Next deadline: Contract renewal - 1 day</li>
-                      <li>All deadlines are on track for completion</li>
+                      <li>{plural(dueThisWeek, "deadline")} in the next 7 days</li>
+                      {deadlines[0] && <li>Next: {deadlines[0].type} for {deadlines[0].client}, {describeDue(deadlines[0].date)}</li>}
                     </ul>
                   </div>
                   <button
@@ -435,22 +407,9 @@ export default function Dashboard() {
               <div className="empty-state-content" style={{ width: '100%' }}>
                 <h2 className="section-title" style={{ textAlign: 'center', marginBottom: '0.5rem' }}>Growth Overview</h2>
                 <div style={{ width: '100%', height: '260px' }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={weeklyOverallGrowth} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorPrimaryOverview" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor={BRAND.primary} stopOpacity={0.35}/>
-                          <stop offset="95%" stopColor={BRAND.primary} stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid stroke={BRAND.grid} strokeDasharray="3 3" />
-                      <XAxis dataKey="label" stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                      <YAxis stroke={BRAND.axis} tick={{ fontSize: 12 }} />
-                      <Tooltip />
-                      <Legend verticalAlign="bottom" height={24} wrapperStyle={{ fontSize: 12 }} />
-                      <Area type="monotone" dataKey="clients" name="Total clients" stroke={BRAND.primary} fillOpacity={1} fill="url(#colorPrimaryOverview)" strokeWidth={2} />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={null}>
+                    <GrowthChart data={weeklyClientGrowth} dataKey="clients" name="Total clients" />
+                  </Suspense>
                 </div>
               </div>
             </div>
@@ -461,8 +420,8 @@ export default function Dashboard() {
         <div className="dashboard-slogan">
           <div className="slogan-line top"></div>
           <div className="slogan-text">
-            You have saved <strong>{animatedSavedTime} minutes</strong> in total with
-            the help of <strong>DRAFTZI</strong>
+            You have drafted <strong>{plural(documents.length, "document")}</strong> with{" "}
+            <strong>DRAFTZI</strong>
           </div>
           <div className="slogan-line bottom"></div>
         </div>
@@ -476,11 +435,12 @@ export default function Dashboard() {
       {/* Sidebar */}
       <div
         className={`sidebar ${isSidebarOpen ? "open" : ""}`}
+        inert={!isSidebarOpen}
         ref={sidebarRef}
       >
         <div className="sidebar-header">
           <h3>Profile</h3>
-          <button className="close-btn" onClick={toggleSidebar}>
+          <button className="close-btn" aria-label="Close profile menu" onClick={toggleSidebar}>
             <FaTimes />
           </button>
         </div>
@@ -489,7 +449,7 @@ export default function Dashboard() {
           {userProfile && (
             <div className="profile-info">
               <div className="profile-avatar face-avatar">
-                <img src={userProfile?.userType === 'HR manager' ? hrwomanImage : userProfile?.userType === 'Chartered Accountant' ? cacsImage : lawyerImage} alt="Profile" />
+                <img src={userProfile?.userType === 'HR manager' ? hrwomanImage : ['Chartered Accountant', 'Company Secretary', 'Corporate'].includes(userProfile?.userType) ? cacsImage : lawyerImage} alt="Profile" />
               </div>
               <h4>{userProfile.name}</h4>
               <p>{userProfile.email}</p>

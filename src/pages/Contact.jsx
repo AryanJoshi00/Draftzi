@@ -10,6 +10,8 @@ export default function Contact() {
     message: ""
   });
 
+  const [submitted, setSubmitted] = useState(false);
+
   const teamMembers = [
     {
       name: "Aryan Joshi",
@@ -35,9 +37,10 @@ export default function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Handle form submission here
-    alert("Thank you for your message! We'll get back to you soon.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    // There is no server, so the message is handed to the visitor's own email app
+    const body = `${formData.message}\n\n${formData.name}\n${formData.email}`;
+    window.location.href = `mailto:${teamMembers[0].email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitted(true);
   };
 
   const handleChange = (e) => {
@@ -53,7 +56,7 @@ export default function Contact() {
         <div className="contact-hero-content">
           <h1 className="contact-title">Get In Touch</h1>
           <p className="contact-subtitle">
-            Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+            Have questions? We'd love to hear from you. Send the team a message.
           </p>
         </div>
       </div>
@@ -128,6 +131,11 @@ export default function Contact() {
                   <FaPaperPlane />
                   Send Message
                 </button>
+                <p className="contact-form-note" role="status">
+                  {submitted
+                    ? `Press send in your email app to finish. If it didn't open, write to ${teamMembers[0].email}.`
+                    : "This opens your email app with the message filled in."}
+                </p>
               </form>
             </div>
 

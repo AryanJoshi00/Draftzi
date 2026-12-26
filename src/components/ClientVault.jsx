@@ -16,6 +16,11 @@ import {
 } from "react-icons/fa";
 import "../styles/ClientVault.css";
 import { createPortal } from "react-dom";
+import { useEscape } from "../hooks/useEscape";
+import { countDocuments, loadClients, loadDocuments, saveClients } from "../lib/store";
+import { toISODate } from "../lib/dates";
+import { pressable } from "../lib/pressable";
+
 const createConfetti = () => {
   // GitHub's exact color palette - bright and saturated
   const colors = [
@@ -134,220 +139,11 @@ export default function ClientVault() {
   const [popActive, setPopActive] = useState(false);
 
   // Local state for clients to enable add/edit
-  const [clients, setClients] = useState([
-    {
-      id: 1,
-      name: "Aryan & Co.",
-      firmName: "Aryan & Co.",
-      email: "contact@aryanco.com",
-      phone: "+1 (555) 123-4567",
-      joinDate: "2023-01-15",
-      documents: 45,
-      firmAddress: "12, Business Park, Mumbai",
-      clientIndustry: "Technology",
-      gstNumber: "27AAAAA0000A1Z5",
-      notes: "Priority corporate client.",
-      pinned: false,
-    },
-    {
-      id: 2,
-      name: "Kevin Law Associates",
-      firmName: "Kevin Law Associates",
-      email: "info@kevinlaw.com",
-      phone: "+1 (555) 987-6543",
-      joinDate: "2023-03-22",
-      documents: 32,
-      firmAddress: "21, Central Ave, Bengaluru",
-      clientIndustry: "Legal Services",
-      gstNumber: "29BBBBB1111B2Z6",
-      notes: "Focus: IP and trademarks.",
-      pinned: false,
-    },
-    {
-      id: 3,
-      name: "Smith & Partners",
-      firmName: "Smith & Partners",
-      email: "hello@smithpartners.com",
-      phone: "+1 (555) 456-7890",
-      joinDate: "2023-05-10",
-      documents: 28,
-      firmAddress: "45, Corporate Park, Delhi",
-      clientIndustry: "Manufacturing",
-      gstNumber: "07CCCCC2222C3Z7",
-      notes: "International contracts.",
-      pinned: false,
-    },
-    {
-      id: 4,
-      name: "Johnson Legal Group",
-      firmName: "Johnson Legal Group",
-      email: "contact@johnsonlegal.com",
-      phone: "+1 (555) 321-0987",
-      joinDate: "2023-07-18",
-      documents: 19,
-      firmAddress: "88, Lake View, Pune",
-      clientIndustry: "Healthcare",
-      gstNumber: "27DDDDD3333D4Z8",
-      notes: "Family law desk.",
-      pinned: false,
-    },
-    // Additional seeded clients (10 more)
-    {
-      id: 5,
-      name: "BrightFuture LLP",
-      firmName: "BrightFuture LLP",
-      email: "contact@brightfuture.com",
-      phone: "+1 (555) 210-3344",
-      joinDate: "2023-08-04",
-      documents: 12,
-      firmAddress: "77, Tech Park, Hyderabad",
-      clientIndustry: "Technology",
-      gstNumber: "36EEEEE4444E5Z9",
-      notes: "Startup compliance.",
-      pinned: false,
-    },
-    {
-      id: 6,
-      name: "Urban Realty",
-      firmName: "Urban Realty",
-      email: "hello@urbanrealty.com",
-      phone: "+1 (555) 654-2211",
-      joinDate: "2023-09-16",
-      documents: 25,
-      firmAddress: "9, Market Street, Chennai",
-      clientIndustry: "Real Estate",
-      gstNumber: "33FFFFF5555F6Z0",
-      notes: "Property contracts",
-      pinned: false,
-    },
-    {
-      id: 7,
-      name: "GreenLeaf Ventures",
-      firmName: "GreenLeaf Ventures",
-      email: "info@greenleaf.com",
-      phone: "+1 (555) 740-9988",
-      joinDate: "2023-10-01",
-      documents: 7,
-      firmAddress: "16, Eco Towers, Jaipur",
-      clientIndustry: "Manufacturing",
-      gstNumber: "08GGGGG6666G7Z1",
-      notes: "Sustainability M&A",
-      pinned: false,
-    },
-    {
-      id: 8,
-      name: "PrimeTextiles",
-      firmName: "PrimeTextiles",
-      email: "legal@primetextiles.com",
-      phone: "+1 (555) 993-2210",
-      joinDate: "2023-10-21",
-      documents: 18,
-      firmAddress: "2, Industrial Area, Surat",
-      clientIndustry: "Manufacturing",
-      gstNumber: "24HHHHH7777H8Z2",
-      notes: "Labour compliance",
-      pinned: false,
-    },
-    {
-      id: 9,
-      name: "BlueOcean Shipping",
-      firmName: "BlueOcean Shipping",
-      email: "contact@blueocean.com",
-      phone: "+1 (555) 112-3344",
-      joinDate: "2023-11-02",
-      documents: 15,
-      firmAddress: "Dockyard Road, Kochi",
-      clientIndustry: "Manufacturing",
-      gstNumber: "32IIIII8888I9Z3",
-      notes: "Admiralty matters",
-      pinned: false,
-    },
-    {
-      id: 10,
-      name: "Zen Health Pvt Ltd",
-      firmName: "Zen Health Pvt Ltd",
-      email: "legal@zenhealth.com",
-      phone: "+1 (555) 554-8899",
-      joinDate: "2023-11-20",
-      documents: 22,
-      firmAddress: "Wellness Park, Ahmedabad",
-      clientIndustry: "Healthcare",
-      gstNumber: "24JJJJJ9999J1Z4",
-      notes: "Healthcare compliance",
-      pinned: false,
-    },
-    {
-      id: 11,
-      name: "Nimbus Tech",
-      firmName: "Nimbus Tech",
-      email: "counsel@nimbustech.io",
-      phone: "+1 (555) 775-6600",
-      joinDate: "2023-12-05",
-      documents: 30,
-      firmAddress: "Cloud Hub, Gurugram",
-      clientIndustry: "Technology",
-      gstNumber: "06KKKKK0000K2Z5",
-      notes: "SaaS contracts",
-      pinned: false,
-    },
-    {
-      id: 12,
-      name: "Aurora Foods",
-      firmName: "Aurora Foods",
-      email: "legal@aurorafoods.co",
-      phone: "+1 (555) 442-8822",
-      joinDate: "2023-12-18",
-      documents: 11,
-      firmAddress: "Food Park, Indore",
-      clientIndustry: "Manufacturing",
-      gstNumber: "23LLLLL1111L3Z6",
-      notes: "FSSAI & labeling",
-      pinned: false,
-    },
-    {
-      id: 13,
-      name: "Velocity Motors",
-      firmName: "Velocity Motors",
-      email: "law@velocitymotors.com",
-      phone: "+1 (555) 909-1010",
-      joinDate: "2024-01-02",
-      documents: 14,
-      firmAddress: "Auto Zone, Nashik",
-      clientIndustry: "Manufacturing",
-      gstNumber: "27MMMMM2222M4Z7",
-      notes: "Vendor agreements",
-      pinned: false,
-    },
-    {
-      id: 14,
-      name: "Crest Finance",
-      firmName: "Crest Finance",
-      email: "gc@crestfinance.in",
-      phone: "+1 (555) 300-7700",
-      joinDate: "2024-01-09",
-      documents: 26,
-      firmAddress: "IFSC Complex, GIFT City",
-      clientIndustry: "Others",
-      gstNumber: "24NNNNN3333N5Z8",
-      notes: "NBFC compliance",
-      pinned: false,
-    },
-  ]);
-
-  // Load and persist clients to localStorage
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('clientsData') || '[]');
-      if (stored.length) {
-        setClients(stored);
-      }
-    } catch {}
-  }, []);
+  const [clients, setClients] = useState(loadClients);
+  const [documents] = useState(loadDocuments);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('clientsData', JSON.stringify(clients));
-    } catch {}
+    saveClients(clients);
   }, [clients]);
 
   // Modal state
@@ -365,11 +161,11 @@ export default function ClientVault() {
     firmAddress: "",
     clientIndustry: "",
     gstNumber: "",
-    documents: 0,
-    joinDate: new Date().toISOString().slice(0, 10),
+    joinDate: toISODate(),
     notes: "",
   });
   const [validationErrors, setValidationErrors] = useState({});
+  const [originalId, setOriginalId] = useState(null); // id before editing, so the ID itself can change
 
   // Helper function to normalize search terms (remove dashes, spaces, etc.)
   const normalizeSearchTerm = (term) => {
@@ -417,7 +213,6 @@ export default function ClientVault() {
 
   // Trigger a subtle pop ONLY when result set changes
   React.useEffect(() => {
-    const resultSignature = filteredClients.map((c) => c.id).join(',');
     setPopActive(true);
     setCardsPopKey((k) => k + 1);
     const t = setTimeout(() => setPopActive(false), 180);
@@ -443,8 +238,7 @@ export default function ClientVault() {
       firmAddress: "",
       clientIndustry: "",
       gstNumber: "",
-      documents: 0,
-      joinDate: new Date().toISOString().slice(0, 10),
+      joinDate: toISODate(),
       notes: "",
     });
   };
@@ -460,14 +254,24 @@ export default function ClientVault() {
   };
 
   const handleOpenEdit = (client) => {
+    setIsViewOpen(false);
+    setValidationErrors({});
+    setOriginalId(client.id);
     setSelectedClient({ ...client }); // Create a copy to avoid direct mutation
     setIsEditOpen(true);
   };
 
   const handleCloseEdit = () => {
     setIsEditOpen(false);
+    setValidationErrors({});
     setSelectedClient(null);
   };
+
+  useEscape(isAddOpen || isViewOpen || isEditOpen, () => {
+    if (isAddOpen) handleCloseAdd();
+    if (isViewOpen) handleCloseView();
+    if (isEditOpen) handleCloseEdit();
+  });
 
   const handleDraftNewDoc = (client) => {
     navigate("/drafting", { state: { client } });
@@ -494,7 +298,7 @@ export default function ClientVault() {
   // Validation helper functions
   const validatePhoneNumber = (phone) => {
     if (!phone) return false;
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    const cleaned = phone.replace(/[\s\-()]/g, '');
     return /^\+?\d{10,15}$/.test(cleaned);
   };
 
@@ -569,7 +373,6 @@ export default function ClientVault() {
     const clientToAdd = {
       ...newClient,
       id: parseInt(newClient.id, 10),
-      documents: 0,
       pinned: false,
     };
 
@@ -585,8 +388,7 @@ export default function ClientVault() {
       firmAddress: "",
       clientIndustry: "",
       gstNumber: "",
-      documents: 0,
-      joinDate: new Date().toISOString().slice(0, 10),
+      joinDate: toISODate(),
       notes: "",
     });
     
@@ -600,16 +402,17 @@ export default function ClientVault() {
     e.preventDefault();
     if (!selectedClient) return;
     
-    setClients((prev) =>
-      prev.map((c) =>
-        c.id === selectedClient.id
-          ? {
-              ...selectedClient,
-              documents: Number(selectedClient.documents) || 0,
-            }
-          : c
-      )
-    );
+    const errors = {};
+    if (!validateName(selectedClient.name)) errors.name = "Client name must be at least 3 characters long";
+    if (!validatePhoneNumber(selectedClient.phone)) errors.phone = "Please enter a valid phone number (10-15 digits)";
+    if (!validateEmail(selectedClient.email)) errors.email = "Please enter a valid email address";
+    if (clients.some((c) => c.id === selectedClient.id && c.id !== originalId)) {
+      errors.id = "Client ID already exists. Please use a different ID";
+    }
+    setValidationErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setClients((prev) => prev.map((c) => (c.id === originalId ? selectedClient : c)));
     setIsEditOpen(false);
     setSelectedClient(null);
   };
@@ -618,7 +421,7 @@ export default function ClientVault() {
     if (!selectedClient) return;
     
     if (window.confirm(`Are you sure you want to delete ${selectedClient.name}? This action cannot be undone.`)) {
-      setClients((prev) => prev.filter((c) => c.id !== selectedClient.id));
+      setClients((prev) => prev.filter((c) => c.id !== originalId));
       setIsEditOpen(false);
       setSelectedClient(null);
     }
@@ -644,6 +447,7 @@ export default function ClientVault() {
             <input
               type="text"
               placeholder="Search clients..."
+              aria-label="Search clients"
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -651,6 +455,7 @@ export default function ClientVault() {
               className="search-input"
             />
             <select
+              aria-label="Search by"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
               className="search-filter"
@@ -679,24 +484,21 @@ export default function ClientVault() {
               <FaUser />
             </div>
             <div className="stat-content">
-              <h3>Total Clients</h3>
+              <p className="stat-name">Total Clients</p>
               <p className="stat-number">{clients.length}</p>
             </div>
           </div>
           <div
             className="stat-card clickable"
-            onClick={handleTotalDocumentsClick}
+            {...pressable(handleTotalDocumentsClick)}
           >
             <div className="stat-icon">
               <FaFileAlt />
             </div>
             <div className="stat-content">
-              <h3>Total Documents</h3>
+              <p className="stat-name">Total Documents</p>
               <p className="stat-number">
-                {clients.reduce(
-                  (sum, client) => sum + (Number(client.documents) || 0),
-                  0
-                )}
+                {documents.length}
               </p>
             </div>
           </div>
@@ -727,7 +529,9 @@ export default function ClientVault() {
             </div>
           </div>
 
-          {viewMode === "grid" ? (
+          {filteredClients.length === 0 ? (
+            <p className="list-empty">{clients.length ? "No clients match your search." : "No clients yet. Add your first one above."}</p>
+          ) : viewMode === "grid" ? (
             <div className="clients-grid">
               {filteredClients.map((client) => (
                 <div
@@ -738,6 +542,7 @@ export default function ClientVault() {
                     className="pin-btn"
                     onClick={() => handlePinClient(client.id)}
                     title={client.pinned ? "Unpin client" : "Pin client"}
+                    aria-label={`${client.pinned ? "Unpin" : "Pin"} ${client.name}`}
                   >
                     <FaThumbtack className={client.pinned ? "pinned" : ""} />
                   </button>
@@ -768,7 +573,7 @@ export default function ClientVault() {
                     </div>
                     <div className="detail-item">
                       <FaFileAlt className="detail-icon" />
-                      <span>{client.documents} documents</span>
+                      <span>{countDocuments(client, documents)} document{countDocuments(client, documents) === 1 ? "" : "s"}</span>
                     </div>
                   </div>
 
@@ -814,6 +619,7 @@ export default function ClientVault() {
                     className="pin-btn list-pin"
                     onClick={() => handlePinClient(client.id)}
                     title={client.pinned ? "Unpin client" : "Pin client"}
+                    aria-label={`${client.pinned ? "Unpin" : "Pin"} ${client.name}`}
                   >
                     <FaThumbtack className={client.pinned ? "pinned" : ""} />
                   </button>
@@ -828,7 +634,7 @@ export default function ClientVault() {
                     <div className="row-cell">{client.firmAddress}</div>
                     <div className="row-cell">{client.clientIndustry || "-"}</div>
                     <div className="row-cell">{client.gstNumber || "-"}</div>
-                    <div className="row-cell center">{client.documents}</div>
+                    <div className="row-cell center">{countDocuments(client, documents)}</div>
                     <div className="row-cell">
                       {formatDate(client.joinDate)}
                     </div>
@@ -842,6 +648,8 @@ export default function ClientVault() {
                     </button>
                     <button
                       className="action-btn secondary plus-btn"
+                      title="Draft new document"
+                      aria-label={`Draft new document for ${client.name}`}
                       onClick={() => handleDraftNewDoc(client)}
                     >
                       <FaPlus />
@@ -856,14 +664,14 @@ export default function ClientVault() {
         {/* Add Client Modal */}
 {isAddOpen &&
   createPortal(
-    <div className="modal-overlay" onClick={handleCloseAdd}>
+    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={handleCloseAdd}>
       <div
         className="modal wide-modal centered-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
           <h3>Add New Client</h3>
-          <button className="close" onClick={handleCloseAdd}>
+          <button className="close" aria-label="Close" onClick={handleCloseAdd}>
             ×
           </button>
         </div>
@@ -1062,14 +870,14 @@ document.body
 {/* View Client Modal */}
 {isViewOpen && selectedClient &&
   createPortal(
-    <div className="modal-overlay" onClick={handleCloseView}>
+    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={handleCloseView}>
       <div
         className="modal wide-modal centered-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
           <h3>Client Details</h3>
-          <button className="close" onClick={handleCloseView}>
+          <button className="close" aria-label="Close" onClick={handleCloseView}>
             ×
           </button>
         </div>
@@ -1078,7 +886,7 @@ document.body
             <div className="detail-row highlight">
               <span className="detail-label">Documents Created:</span>
               <span className="detail-value large">
-                {selectedClient.documents}
+                {countDocuments(selectedClient, documents)}
               </span>
             </div>
             <div className="detail-row">
@@ -1151,14 +959,14 @@ document.body
 {/* Edit Client Modal */}
 {isEditOpen && selectedClient &&
   createPortal(
-    <div className="modal-overlay" onClick={handleCloseEdit}>
+    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={handleCloseEdit}>
       <div
         className="modal wide-modal centered-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
           <h3>Edit Client</h3>
-          <button className="close" onClick={handleCloseEdit}>
+          <button className="close" aria-label="Close" onClick={handleCloseEdit}>
             ×
           </button>
         </div>
@@ -1169,7 +977,7 @@ document.body
               <input
                 type="number"
                 min="0"
-                value={selectedClient.documents}
+                value={countDocuments({ ...selectedClient, id: originalId }, documents)}
                 readOnly
                 className="readonly-input"
               />
@@ -1187,6 +995,9 @@ document.body
                 }
                 required
               />
+              {validationErrors.name && (
+                <span className="error-message">{validationErrors.name}</span>
+              )}
             </label>
             <label>
               <span className="form-label">Client ID</span>
@@ -1202,6 +1013,9 @@ document.body
                 }
                 required
               />
+              {validationErrors.id && (
+                <span className="error-message">{validationErrors.id}</span>
+              )}
             </label>
             <label>
               <span className="form-label">Firm Name (optional)</span>
@@ -1264,6 +1078,9 @@ document.body
                 }
                 required
               />
+              {validationErrors.phone && (
+                <span className="error-message">{validationErrors.phone}</span>
+              )}
             </label>
             <label>
               <span className="form-label">Email</span>
@@ -1278,6 +1095,9 @@ document.body
                 }
                 required
               />
+              {validationErrors.email && (
+                <span className="error-message">{validationErrors.email}</span>
+              )}
             </label>
             <label>
               <span className="form-label">GST Number (optional)</span>

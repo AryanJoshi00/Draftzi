@@ -77,7 +77,7 @@
 }
 
 .nav-link {
-  color: #1a1a1a;
+  color: #000000;
   text-decoration: none;
   font-weight: 600;
   font-size: 15px;
@@ -87,7 +87,7 @@
 }
 
 .nav-link:hover {
-  color: #4a5fd4;
+  color: #000000;
 }
 
 .nav-link.active {
@@ -102,7 +102,7 @@
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(135deg, #4a5fd4, #6b7ae8);
+  background: #000000;
   transition: width 0.3s ease;
 }
 
@@ -322,3 +322,14 @@
 
 /* The phone menu must be readable over page content */
 .mobile-menu { background: #ffffff; }
+
+.navbar-logo, .auth-btn { text-decoration: none; }
+.mobile-auth .auth-btn { text-align: center; }
+.hamburger::before, .hamburger::after { left: 0; }
+.mobile-menu { visibility: hidden; }
+.mobile-menu.open { visibility: visible; }
+
+@media (max-width: 768px) {
+  .navbar-logo { left: 16px; }
+  .mobile-menu-btn { width: 44px; height: 44px; right: 8px; padding: 10px; }
+}

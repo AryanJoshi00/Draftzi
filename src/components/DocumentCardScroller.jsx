@@ -1,65 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getDocTypesByProfession } from "../lib/documentTypes";
+import { pressable } from "../lib/pressable";
 import "./DocumentCardScroller.css";
 
 // Smooth easing function for better animation feel
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
+const sections = [
+  { id: "lawyers", title: "For Lawyers", subtitle: "Notices, deeds and agreements for everyday practice", cards: getDocTypesByProfession("lawyer") },
+  { id: "cas", title: "For CAs/CSs", subtitle: "Resolutions, minutes and statutory paperwork", cards: getDocTypesByProfession("Chartered Accountant") },
+  { id: "hrs", title: "For HRs", subtitle: "Letters for every stage of employment", cards: getDocTypesByProfession("HR manager") },
+];
+
 export default function DocumentCardScroller() {
+  const navigate = useNavigate();
   const [hoveredCard, setHoveredCard] = useState(null);
   const sectionsRef = useRef([]);
   
-  // Remove scroll animations - we don't want slide effects for card scroller
 
-  const sections = [
-    {
-      id: "lawyers",
-      title: "For Lawyers",
-      subtitle: "Comprehensive legal documents that meet court standards",
-      cards: [
-        { icon: "⚖️", title: "Legal Notice" },
-        { icon: "📄", title: "Power of Attorney" },
-        { icon: "🤝", title: "Agreement Draft" },
-        { icon: "🏛️", title: "Court Petition" },
-        { icon: "✍️", title: "Affidavit" },
-        { icon: "📋", title: "Contract Review" },
-        { icon: "🔒", title: "NDA Template" },
-        { icon: "📝", title: "Lease Agreement" },
-        { icon: "⚡", title: "Cease & Desist" },
-      ]
-    },
-    {
-      id: "cas",
-      title: "For CAs/CSs",
-      subtitle: "Statutory compliance documents that save hours of work",
-      cards: [
-        { icon: "📊", title: "Annual Return" },
-        { icon: "💼", title: "Board Resolution" },
-        { icon: "🏢", title: "Company Formation" },
-        { icon: "📈", title: "Financial Statement" },
-        { icon: "🔍", title: "Audit Report" },
-        { icon: "📑", title: "Secretarial Audit" },
-        { icon: "💰", title: "Tax Filing" },
-        { icon: "🎯", title: "Compliance Report" },
-        { icon: "📌", title: "AGM Notice" },
-      ]
-    },
-    {
-      id: "hrs",
-      title: "For HRs",
-      subtitle: "Employee documentation that maintains consistency and professionalism",
-      cards: [
-        { icon: "👤", title: "Offer Letter" },
-        { icon: "📋", title: "Employment Contract" },
-        { icon: "⚠️", title: "Warning Letter" },
-        { icon: "🚪", title: "Termination Notice" },
-        { icon: "📊", title: "Performance Review" },
-        { icon: "🎓", title: "Experience Letter" },
-        { icon: "📝", title: "Policy Document" },
-        { icon: "🔄", title: "Transfer Letter" },
-        { icon: "✅", title: "Increment Letter" },
-      ]
-    }
-  ];
 
   useEffect(() => {
     let ticking = false;
@@ -67,7 +26,7 @@ export default function DocumentCardScroller() {
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          sectionsRef.current.forEach((section, index) => {
+          sectionsRef.current.forEach((section) => {
             if (!section) return;
             
             const track = section.querySelector('.cards-track');
@@ -144,6 +103,9 @@ export default function DocumentCardScroller() {
     };
   }, [hoveredCard]);
 
+  // Give the normal cursor back when leaving the page from a hovered card
+  useEffect(() => () => document.body.classList.remove("hovering-card"), []);
+
   const handleCardMouseEnter = (cardIndex) => {
     // Only show custom cursor on desktop
     if (window.innerWidth > 768) {
@@ -157,22 +119,13 @@ export default function DocumentCardScroller() {
     document.body.classList.remove('hovering-card');
   };
 
-  const handleSectionMouseEnter = (sectionElement) => {
-    const track = sectionElement.querySelector('.cards-track');
-    if (!track) return;
-
-    const rect = sectionElement.getBoundingClientRect();
-    const progress = Math.max(0, Math.min(1, -rect.top / (sectionElement.offsetHeight - window.innerHeight)));
-    const cards = track.querySelectorAll('.card');
-    const cardWidth = cards.length > 0 ? cards[0].offsetWidth : 300;
-    const gap = 32;
-    const containerWidth = sectionElement.offsetWidth;
-    const paddingWidth = containerWidth * 0.1;
-    const visibleWidth = containerWidth - paddingWidth;
-    const totalWidth = (cardWidth + gap) * cards.length;
-    const maxTranslateX = Math.max(0, totalWidth - visibleWidth);
-    const translateX = -(maxTranslateX * progress);
-    track.style.transform = `translateX(${translateX}px)`;
+  // Cards move with the page scroll, so tabbing to one scrolls the page until it shows
+  const handleCardFocus = (e, sectionIndex, cardIndex, count) => {
+    if (!e.currentTarget.matches(":focus-visible")) return;
+    const section = sectionsRef.current[sectionIndex];
+    const progress = 1 - Math.cbrt(1 - cardIndex / (count - 1));
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + 1 + progress * (section.offsetHeight - window.innerHeight - 2), behavior: "instant" });
   };
 
   return (
@@ -183,7 +136,6 @@ export default function DocumentCardScroller() {
           className="section-wrapper" 
           data-section={section.id}
           ref={el => sectionsRef.current[sectionIndex] = el}
-          onMouseEnter={(e) => handleSectionMouseEnter(e.currentTarget)}
         >
           <div className="section-sticky">
             <div className="section-header">
@@ -194,13 +146,16 @@ export default function DocumentCardScroller() {
               <div className="cards-track">
                 {section.cards.map((card, cardIndex) => (
                   <div 
-                    key={cardIndex}
+                    key={card.name}
                     className="card"
+                    {...pressable(() => navigate("/drafting", { state: { doc: card } }))}
+                    aria-label={`Draft: ${card.name}`}
                     onMouseEnter={() => handleCardMouseEnter(`${section.id}-${cardIndex}`)}
                     onMouseLeave={handleCardMouseLeave}
+                    onFocus={(e) => handleCardFocus(e, sectionIndex, cardIndex, section.cards.length)}
                   >
                     <div className="card-icon">{card.icon}</div>
-                    <div className="card-title">{card.title}</div>
+                    <div className="card-title">{card.name}</div>
                   </div>
                 ))}
               </div>

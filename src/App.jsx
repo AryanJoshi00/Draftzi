@@ -18,6 +18,8 @@ import Features from "./pages/Features";
 import Pricing from "./pages/Pricing";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
+import RouteEffects from "./components/RouteEffects";
 
 function HomePage() {
   return (
@@ -34,7 +36,7 @@ function SignupPage() {
   return (
     <div className="signup-page-wrapper">
       <Navbar />
-      <Signup />
+      <main className="page-main"><Signup /></main>
     </div>
   );
 }
@@ -43,7 +45,7 @@ function DashboardPage() {
   return (
     <>
       <Navbar />
-      <Dashboard />
+      <main className="page-main"><Dashboard /></main>
     </>
   );
 }
@@ -52,7 +54,7 @@ function ClientVaultPage() {
   return (
     <div className="client-vault-page">
       <Navbar />
-      <ClientVault />
+      <main className="page-main"><ClientVault /></main>
     </div>
   );
 }
@@ -61,7 +63,7 @@ function DocumentsOverviewPage() {
   return (
     <div className="documents-overview-page">
       <Navbar />
-      <DocumentsOverview />
+      <main className="page-main"><DocumentsOverview /></main>
     </div>
   );
 }
@@ -71,7 +73,7 @@ function ComplianceCalendarPage() {
   return (
     <div className="compliance-calendar-page">
       <Navbar />
-      <ComplianceCalendar />
+      <main className="page-main"><ComplianceCalendar /></main>
     </div>
   );
 }
@@ -79,6 +81,7 @@ function ComplianceCalendarPage() {
 function App() {
   return (
     <Router>
+      <RouteEffects />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/signup" element={<SignupPage />} />
@@ -95,10 +98,11 @@ function App() {
         <Route path="/account-settings" element={<div className="client-vault-page"><Navbar /><AccountSettings /></div>} />
         <Route path="/help" element={<div className="client-vault-page"><Navbar /><Help /></div>} />
         <Route path="/drafting" element={<DraftingPage />} />
-        <Route path="/features" element={<div className="app-wrapper"><Navbar /><Features /></div>} />
-        <Route path="/pricing" element={<div className="app-wrapper"><Navbar /><Pricing /></div>} />
-        <Route path="/about" element={<div className="app-wrapper"><Navbar /><About /></div>} />
-        <Route path="/contact" element={<div className="app-wrapper"><Navbar /><Contact /></div>} />
+        <Route path="/features" element={<div className="app-wrapper"><Navbar /><main className="page-main"><Features /></main></div>} />
+        <Route path="/pricing" element={<div className="app-wrapper"><Navbar /><main className="page-main"><Pricing /></main></div>} />
+        <Route path="/about" element={<div className="app-wrapper"><Navbar /><main className="page-main"><About /></main></div>} />
+        <Route path="/contact" element={<div className="app-wrapper"><Navbar /><main className="page-main"><Contact /></main></div>} />
+        <Route path="*" element={<div className="app-wrapper"><Navbar /><NotFound /></div>} />
       </Routes>
     </Router>
   );

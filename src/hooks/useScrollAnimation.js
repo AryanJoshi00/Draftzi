@@ -46,11 +46,7 @@ export const useScrollAnimation = (options = {}) => {
       observer.observe(ref.current);
     }
 
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
+    return () => observer.disconnect();
   }, [threshold, rootMargin, triggerOnce, stagger, staggerDelay, hasTriggered]);
 
   return [ref, isVisible];
@@ -92,11 +88,7 @@ export const useStaggeredScrollAnimation = (options = {}) => {
       if (ref) observer.observe(ref);
     });
 
-    return () => {
-      refs.current.forEach((ref) => {
-        if (ref) observer.unobserve(ref);
-      });
-    };
+    return () => observer.disconnect();
   }, [threshold, rootMargin, staggerDelay]);
 
   const setRef = (index) => (el) => {

@@ -63,7 +63,7 @@
 }
 
 .add-deadline-btn {
-  background: #60a5fa;
+  background: #2563eb;
   color: #ffffff;
   border: none;
   padding: 0.75rem 1.25rem;
@@ -76,7 +76,7 @@
   gap: 0.5rem;
 }
 
-.add-deadline-btn:hover { background: #3b82f6; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(96,165,250,0.3); }
+.add-deadline-btn:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(96,165,250,0.3); }
 
 .split-right {
   background: #f8fafc;
@@ -124,7 +124,7 @@
   color: #1a1a1a; /* ensure visible text */
 }
 .input-with-icon.textarea textarea { padding-left: 2.75rem; }
-.input-with-icon .field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1rem; }
+.input-with-icon .field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 1rem; }
 .input-with-icon textarea + .field-icon { top: 20px; }
 .input-with-icon input:focus,
 .input-with-icon select:focus,
@@ -137,7 +137,7 @@
 
 /* Ensure search placeholder and icon don't overlap visually */
 .search-input { color: #1a1a1a; }
-.search-input::placeholder { color: #94a3b8; }
+.search-input::placeholder { color: #64748b; }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -224,7 +224,7 @@
   left: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 1rem;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .search-input::placeholder {
-  color: #94a3b8; /* Ensure placeholder is visible but distinguishable */
+  color: #64748b; /* Ensure placeholder is visible but distinguishable */
 }
 
 .search-input:focus {
@@ -258,7 +258,7 @@
 .filter-icon {
   position: absolute;
   left: 1rem;
-  color: #94a3b8;
+  color: #64748b;
   font-size: 1rem;
   z-index: 1;
 }
@@ -393,7 +393,7 @@
   background: #dc2626;
 }
 
-.stat-content h3 {
+.stat-content .stat-name {
   font-size: 0.9rem;
   font-weight: 600;
   color: #64748b;
@@ -492,7 +492,7 @@
 
 .deadline-type {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #64748b;
   background: #f1f5f9;
   padding: 0.125rem 0.5rem;
   border-radius: 12px;
@@ -526,7 +526,7 @@
 }
 
 .detail-icon {
-  color: #94a3b8;
+  color: #64748b;
   font-size: 0.875rem;
   width: 16px;
   flex-shrink: 0;
@@ -584,13 +584,13 @@
 }
 
 .action-btn.primary {
-  background: #60a5fa;
+  background: #2563eb;
   color: #ffffff;
   border: none;
 }
 
 .action-btn.primary:hover {
-  background: #3b82f6;
+  background: #1d4ed8;
   transform: translateY(-1px);
 }
 
@@ -659,10 +659,6 @@
 }
 
 @media (max-width: 480px) {
-  .compliance-calendar-page {
-    padding: 10px;
-  }
-
   .compliance-calendar-container {
     padding: 1rem;
   }

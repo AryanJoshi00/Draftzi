@@ -20,7 +20,7 @@
   left: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #64748b;
   font-size: 1rem;
 }
 
@@ -50,7 +50,7 @@
 .filter-icon {
   position: absolute;
   left: 1rem;
-  color: #94a3b8;
+  color: #64748b;
   font-size: 1rem;
   z-index: 1;
 }
@@ -106,7 +106,7 @@
 .stat-icon {
   width: 50px;
   height: 50px;
-  background: #60a5fa;
+  background: #2563eb;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -115,7 +115,7 @@
   font-size: 1.25rem;
 }
 
-.stat-content h3 {
+.stat-content .stat-name {
   font-size: 0.9rem;
   font-weight: 600;
   color: #64748b;
@@ -225,7 +225,7 @@
 
 .document-size {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: #64748b;
   margin: 0;
 }
 
@@ -263,29 +263,6 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   align-items: center;
-}
-
-.status-action-buttons {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.status-btn {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.status-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .action-btn {
@@ -506,10 +483,6 @@
 }
 
 @media (max-width: 480px) {
-  .documents-overview-page {
-    padding: 10px;
-  }
-
   .documents-overview-container {
     padding: 1rem;
   }
@@ -533,4 +506,31 @@
     height: 50px;
     font-size: 1.25rem;
   }
+}
+
+.documents-empty { padding: 2.5rem 1rem; text-align: center; color: #475569; }
+.document-dialog-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Georgia, serif; line-height: 1.6; text-align: left; color: #1a1a1a; }
+.document-dialog-editor { width: 100%; min-height: 55vh; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font: 16px/1.6 Georgia, serif; color: #1a1a1a; background: #ffffff; resize: vertical; }
+.document-dialog-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-left: auto; }
+.document-dialog-actions button { padding: 0.65rem 1.1rem; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; color: #1a1a1a; }
+.document-dialog-actions button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+@media (max-width: 768px) {
+  .action-buttons > .action-btn { width: 44px; height: 44px; }
+}
+
+.status-select { padding: 0.35rem 0.6rem; border: 1px solid #94a3b8; border-radius: 20px; background: #ffffff; color: #1a1a1a; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.status-select[data-status="In Review"] { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.status-select[data-status="Approved"] { background: #d1fae5; border-color: #047857; color: #064e3b; }
+.status-select[data-status="Rejected"] { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+.document-details, .stat-content { text-align: left; }
+@media (max-width: 768px) {
+  .status-select { min-height: 44px; padding: 0.5rem 0.9rem; font-size: 1rem; }
+}
+.action-buttons > .action-btn { flex: none; width: 36px; height: 36px; padding: 0; }
+.action-buttons > .action-btn svg { width: 16px; height: 16px; }
+@media (max-width: 768px) {
+  .action-buttons > .action-btn { width: 44px; height: 44px; }
+}
+@media (max-width: 900px) {
+  .status-select { min-height: 40px; }
 }

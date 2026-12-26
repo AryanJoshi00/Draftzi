@@ -27,7 +27,7 @@ export default function FinalCTA() {
         <div className="final-cta-content stagger-item">
           <h2 className="final-cta-title">Tomorrow's workload drafted today.</h2>
           <p className="final-cta-subtitle">
-            Join thousands of professionals who've already transformed their workflow with Draftzi.
+            Pick a document, answer a few questions and see your draft in minutes.
           </p>
           
           <button className="final-cta-button stagger-item" onClick={handleSignUpClick}>
@@ -37,7 +37,7 @@ export default function FinalCTA() {
           </button>
           
           <p className="final-cta-note stagger-item">
-            Free to start • No credit card required • 50+ templates included
+            Free demo • No account needed • Nothing leaves your browser
           </p>
         </div>
       </div>

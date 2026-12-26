@@ -1,15 +1,15 @@
 import React from "react";
 import { FaBell, FaArrowLeft } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { loadDeadlines } from "../lib/store";
+import { daysUntil, describeDue, formatLongDate } from "../lib/dates";
 import "../styles/MenuOptionPages.css";
 
 export default function Notifications() {
   const navigate = useNavigate();
-  // Placeholder: you can pass real deadlines via state/context later
-  const items = [
-    { id: 1, title: "Contract Renewal - Aryan & Co.", date: "10/09/2025", priority: "high" },
-    { id: 2, title: "Compliance Report Submission", date: "13/09/2025", priority: "medium" },
-  ];
+  const items = loadDeadlines()
+    .filter((d) => daysUntil(d.date) <= 14)
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <div className="mop-page">
@@ -23,7 +23,7 @@ export default function Notifications() {
             <div className="mop-header">
               <div>
                 <h1 className="mop-title" style={{margin:0}}>Notifications</h1>
-                <p className="mop-subtitle" style={{margin:0}}>Upcoming deadlines and updates</p>
+                <p className="mop-subtitle" style={{margin:0}}>Overdue deadlines and those due in the next 14 days</p>
               </div>
             </div>
 
@@ -31,22 +31,23 @@ export default function Notifications() {
           <div className="stat-card">
             <div className="stat-icon"><FaBell /></div>
             <div className="stat-content">
-              <h3>Total Alerts</h3>
+              <p className="stat-name">Total Alerts</p>
               <p className="stat-number">{items.length}</p>
             </div>
           </div>
         </div>
 
         <div className="deadlines-grid">
+          {items.length === 0 && <p>Nothing due in the next 14 days.</p>}
           {items.map((n) => (
-            <div key={n.id} className={`deadline-card ${n.priority === 'high' ? 'overdue' : n.priority === 'medium' ? 'urgent' : ''}`}>
+            <div key={n.id} className={`deadline-card ${daysUntil(n.date) < 0 ? 'overdue' : daysUntil(n.date) <= 3 ? 'urgent' : ''}`}>
               <div className="deadline-header">
                 <div className="deadline-title-section">
-                  <h3 className="deadline-title">{n.title}</h3>
+                  <h2 className="deadline-title">{n.type} - {n.client}</h2>
                 </div>
               </div>
               <div className="deadline-details">
-                <div className="detail-row"><span>Date: {n.date}</span></div>
+                <div className="detail-row"><span>{formatLongDate(n.date)} ({describeDue(n.date)})</span></div>
               </div>
             </div>
           ))}

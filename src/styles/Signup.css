@@ -159,7 +159,7 @@
 
 .continue-btn:disabled {
   background: #cccccc;
-  color: #999999;
+  color: #64748b;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -317,13 +317,13 @@
   left: 60px; /* aligns with input text after icon */
   top: 50%;
   transform: translateY(-50%);
-  color: #999; /* match input placeholder grey */
+  color: #64748b; /* match input placeholder grey */
   pointer-events: none;
   font-size: 16px;
 }
 
 .form-group input::placeholder {
-  color: #999;
+  color: #64748b;
 }
 
 .form-group input:focus,

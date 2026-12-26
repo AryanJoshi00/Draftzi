@@ -16,8 +16,8 @@ export default function Footer() {
         <div className="footer-section stagger-item">
           <h3>About Draftzi</h3>
           <p>
-            Streamlining legal document creation with AI-powered automation.
-            Trusted by thousands of legal professionals worldwide.
+            A guided way to draft legal, HR and compliance documents, track
+            clients and keep up with deadlines.
           </p>
         </div>
 
@@ -25,54 +25,41 @@ export default function Footer() {
           <h3>Quick Links</h3>
           <ul>
             <li>
-              <Link to="/" onClick={() => window.scrollTo(0, 0)}>Home</Link>
+              <Link to="/">Home</Link>
             </li>
             <li>
-              <Link to="/features" onClick={() => window.scrollTo(0, 0)}>Features</Link>
+              <Link to="/features">Features</Link>
             </li>
             <li>
-              <Link to="/pricing" onClick={() => window.scrollTo(0, 0)}>Pricing</Link>
+              <Link to="/pricing">Pricing</Link>
             </li>
             <li>
-              <Link to="/contact" onClick={() => window.scrollTo(0, 0)}>Support</Link>
+              <Link to="/contact">Support</Link>
             </li>
           </ul>
         </div>
 
         <div className="footer-section stagger-item">
-          <h3>Resources</h3>
+          <h3>Workspace</h3>
           <ul>
-            <li>
-              <a href="#">Document Templates</a>
-            </li>
-            <li>
-              <a href="#">Legal Guides</a>
-            </li>
-            <li>
-              <a href="#">API Documentation</a>
-            </li>
-            <li>
-              <a href="#">Blog</a>
-            </li>
+            <li><Link to="/drafting">Draft a document</Link></li>
+            <li><Link to="/client-vault">Client Vault</Link></li>
+            <li><Link to="/compliance-calendar">Compliance Calendar</Link></li>
+            <li><Link to="/help">Help</Link></li>
           </ul>
         </div>
 
         <div className="footer-section stagger-item">
           <h3>Contact</h3>
-          <p>Email: hello@draftzi.com</p>
-          <p>Phone: +1 (555) 123-4567</p>
           <p>
-            Address: 123 Legal Street, Suite 100
-            <br />
-            New York, NY 10001
+            Questions about the project? <Link to="/contact">Write to the team</Link>.
           </p>
         </div>
       </div>
 
       <div className="footer-bottom stagger-item">
         <p>
-          &copy; 2025 Draftzi. All rights reserved. | Privacy Policy | Terms of
-          Service
+          &copy; {new Date().getFullYear()} Draftzi. A student project; not legal advice.
         </p>
       </div>
 

@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Signup.css";
-import lawyerImage from "@assets/images/lawyer.png";
-import hrwomanImage from "@assets/images/HRwoman.png";
-import cacsImage from "@assets/images/cacs.png";
+import lawyerImage from "@assets/images/lawyer.webp";
+import hrwomanImage from "@assets/images/HRwoman.webp";
+import cacsImage from "@assets/images/cacs.webp";
+import { saveProfile } from "../lib/store";
+import { pressable } from "../lib/pressable";
 import { FaUser, FaEnvelope, FaBriefcase } from "react-icons/fa";
 
 
@@ -77,7 +79,7 @@ export default function Signup() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
-    } else if (!validateEmail(formData.email)) {
+    } else if (!validateEmail(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address";
     }
 
@@ -90,18 +92,19 @@ export default function Signup() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleGetStarted = () => {
+  const handleGetStarted = (e) => {
+    e.preventDefault();
     if (validateForm()) {
       // Navigate to dashboard with user profile data
       const userProfile = {
-        name: formData.name,
-        email: formData.email,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
         industry: formData.industry === "Others" ? formData.customIndustry : formData.industry,
         userType: formData.industry === "Company Secretary" ? "Company Secretary" : 
                   formData.industry === "Chartered Accountant" ? "Chartered Accountant" : 
                   selectedType,
       };
-      try { localStorage.setItem('userProfile', JSON.stringify(userProfile)); } catch {}
+      saveProfile(userProfile);
       navigate("/dashboard", {
         state: {
           userProfile,
@@ -138,7 +141,9 @@ export default function Signup() {
                   className={`option-card ${
                     selectedType === type.id ? "selected" : ""
                   }`}
-                  onClick={() => handleTypeSelect(type.id)}
+                  {...pressable(() => handleTypeSelect(type.id))}
+                  aria-label={type.label}
+                  aria-pressed={selectedType === type.id}
                 >
                   <div className="option-image">
                     <img src={type.image} alt={type.label} />
@@ -175,12 +180,14 @@ export default function Signup() {
               First, tell us about yourself.
             </p>
 
-            <div className="signup-form">
+            <form className="signup-form" onSubmit={handleGetStarted} noValidate>
               <div className="form-group">
                 <FaUser className="icon" />
                 <input
                   type="text"
                   name="name"
+                  aria-label="Your name"
+                  autoComplete="name"
                   placeholder="What should we call you?"
                   value={formData.name}
                   onChange={handleInputChange}
@@ -196,6 +203,8 @@ export default function Signup() {
                 <input
                   type="email"
                   name="email"
+                  aria-label="Your work email"
+                  autoComplete="email"
                   placeholder="Your work email"
                   value={formData.email}
                   onChange={handleInputChange}
@@ -262,6 +271,8 @@ export default function Signup() {
                   <input
                     type="text"
                     name="customIndustry"
+                  aria-label="Your industry"
+                  autoComplete="off"
                     placeholder="Please specify your industry"
                     value={formData.customIndustry}
                     onChange={handleInputChange}
@@ -273,7 +284,7 @@ export default function Signup() {
                 </div>
               )}
 
-              <button className="get-started-btn" onClick={handleGetStarted}>
+              <button type="submit" className="get-started-btn">
                 Get Started
               </button>
 
@@ -282,7 +293,7 @@ export default function Signup() {
                 <div className="slogan-text">Legal contracts made easy.</div>
                 <div className="slogan-line bottom"></div>
               </div>
-            </div>
+            </form>
           </div>
 
           <div className="signup-content-right">

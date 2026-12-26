@@ -550,7 +550,7 @@
 }
 
 .question-input::placeholder {
-  color: #94a3b8;
+  color: #64748b;
   font-style: normal;
 }
 
@@ -985,4 +985,10 @@
 /* Phones: keep the content below the back button */
 @media (max-width: 768px) {
   .home-screen { padding-top: 64px; }
+}
+
+@media (max-width: 600px) {
+  .progress-steps { flex-wrap: nowrap; align-items: flex-start; gap: 4px; width: 100%; justify-content: center; }
+  .progress-steps .step-item { flex: 1; }
+  .progress-steps .step-connector { flex: 0 0 16px; margin: 18px 0 0; align-self: flex-start; }
 }

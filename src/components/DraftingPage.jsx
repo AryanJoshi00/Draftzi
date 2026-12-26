@@ -1,81 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+// eslint-disable-next-line no-unused-vars -- used as <motion.div>
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaFileAlt, FaClock } from "react-icons/fa";
 import Navbar from "./Navbar";
 import "../styles/DraftingPage.css";
-
-// Profession-specific document types
-const getDocTypesByProfession = (profession) => {
-  if (profession === "lawyer") {
-    return [
-      // Legal Documents
-      { name: "Power of Attorney", icon: "⚖️", color: "#10B981" },
-      { name: "Lease Agreement", icon: "🏠", color: "#3B82F6" },
-      { name: "Legal Notice", icon: "📋", color: "#EF4444" },
-      { name: "Settlement Agreement", icon: "🤝", color: "#8B5CF6" },
-      { name: "VAKALATNAMA", icon: "📜", color: "#F59E0B" },
-      { name: "Sale Agreement", icon: "📄", color: "#06B6D4" },
-      { name: "Partition / Gift Deed", icon: "🎁", color: "#EC4899" },
-      
-      // Business Documents
-      { name: "NDA", icon: "🔒", color: "#6B7280" },
-      { name: "Vendor/Freelance Agreement", icon: "💼", color: "#10B981" },
-      { name: "Service Agreement", icon: "🔧", color: "#3B82F6" },
-      { name: "Shareholder Agreement", icon: "👥", color: "#8B5CF6" },
-      { name: "MoU", icon: "📝", color: "#F59E0B" },
-      { name: "Employment Agreement", icon: "💼", color: "#06B6D4" },
-      { name: "Founder Agreement", icon: "🚀", color: "#EC4899" },
-      { name: "Term Sheet", icon: "📊", color: "#6B7280" },
-      
-      // Criminal Documents
-      { name: "Bail Bond", icon: "🔓", color: "#10B981" },
-      { name: "Criminal Complaint", icon: "⚖️", color: "#EF4444" },
-      { name: "Affidavit - Identity/Incident", icon: "📋", color: "#3B82F6" },
-      { name: "Section 41 A Notice Reply", icon: "📄", color: "#8B5CF6" },
-      { name: "Section 200CrPC (PCF)", icon: "⚖️", color: "#F59E0B" },
-    ];
-  }
-  
-  if (profession === "Chartered Accountant" || profession === "Company Secretary") {
-    return [
-      // Corporate Documents
-      { name: "Minutes of BM", icon: "📝", color: "#10B981" },
-      { name: "MBP - 1", icon: "📊", color: "#3B82F6" },
-      { name: "DIR - 8", icon: "📋", color: "#8B5CF6" },
-      { name: "Shareholder Resolution", icon: "👥", color: "#F59E0B" },
-      { name: "General Business Board Resolution", icon: "🏢", color: "#06B6D4" },
-      { name: "MoA/AoA", icon: "📜", color: "#EC4899" },
-      { name: "Reply to GST/Legal Notices", icon: "📄", color: "#6B7280" },
-      { name: "NDA", icon: "🔒", color: "#10B981" },
-      { name: "GST FILE", icon: "📁", color: "#3B82F6" },
-      { name: "REGISTERS (MGT-7&9, Dir-12, ADT-1, AGM)", icon: "📚", color: "#8B5CF6" },
-    ];
-  }
-  
-  if (profession === "HR manager") {
-    return [
-      // HR Documents
-      { name: "Offer Letter", icon: "📧", color: "#10B981" },
-      { name: "Employment Letter", icon: "💼", color: "#3B82F6" },
-      { name: "NDA", icon: "🔒", color: "#8B5CF6" },
-      { name: "Confirmation Letter", icon: "✅", color: "#F59E0B" },
-      { name: "Exit/Termination Letter", icon: "🚪", color: "#EF4444" },
-      { name: "Salary Increment Letter", icon: "💰", color: "#06B6D4" },
-      { name: "Joining/Application Letter", icon: "📝", color: "#EC4899" },
-      { name: "Performance Appraisal Form", icon: "📊", color: "#6B7280" },
-      { name: "Warning Letter", icon: "⚠️", color: "#F59E0B" },
-    ];
-  }
-  
-  // Default documents for unknown professions
-  return [
-  { name: "Rent Agreement", icon: "🏠", color: "#10B981" },
-  { name: "NDA", icon: "🔒", color: "#EF4444" },
-  { name: "Sale Deed", icon: "📄", color: "#8B5CF6" },
-  { name: "Employment Contract", icon: "💼", color: "#06B6D4" },
-];
-};
+import { toISODate } from "../lib/dates";
+import { buildDocumentText } from "../lib/documentText";
+import { pressable } from "../lib/pressable";
+import { getDocTypesByProfession } from "../lib/documentTypes";
+import { loadDocuments, loadProfile, saveDocuments } from "../lib/store";
 
 // Document-specific questions system
 const getQuestionsForDocument = (documentName) => {
@@ -194,8 +128,8 @@ const getQuestionsForDocument = (documentName) => {
     ];
   }
 
-  // VAKALATNAMA Questions
-  if (documentName === "VAKALATNAMA") {
+  // Vakalatnama Questions
+  if (documentName === "Vakalatnama") {
     return [
       { id: 1, question: "What is the Client's name?", placeholder: "eg: Aryan Dinesh Joshi", type: "input", category: "Basic Info", required: true },
       { id: 2, question: "What is the Advocate's name?", placeholder: "eg: John Smith", type: "input", category: "Parties", required: true },
@@ -233,47 +167,40 @@ const getQuestionsForDocument = (documentName) => {
   ];
 };
 
+// Loading screen typing simulation
+const mockLines = [
+  "Parties identified…",
+  "Key dates set…",
+  "Clauses adapted…",
+  "Formatting applied…",
+  "Review pass complete…",
+];
+
 export default function DraftingPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const client = location.state?.client;
-  const [stage, setStage] = useState("home"); // home → docs → form → loading
-  const [selectedDoc, setSelectedDoc] = useState(null);
+  const requestedDoc = location.state?.doc; // chosen on the landing page
+  const [stage, setStage] = useState(requestedDoc ? "form" : "home"); // home → docs → form → loading
+  const [selectedDoc, setSelectedDoc] = useState(requestedDoc || null);
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState({});
   const [isFormStarted, setIsFormStarted] = useState(false);
   const [formErrors, setFormErrors] = useState({});
-  const [errorTimers, setErrorTimers] = useState({});
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [typedState, setTypedState] = useState({ lineIndex: 0, charIndex: 0 });
   
   // Get questions for the selected document
-  const formQuestions = selectedDoc ? getQuestionsForDocument(selectedDoc.name) : [];
+  const formQuestions = useMemo(() => (selectedDoc ? getQuestionsForDocument(selectedDoc.name) : []), [selectedDoc]);
   const [selectedOption, setSelectedOption] = useState(null);
   const [hoveredOption, setHoveredOption] = useState(null);
   const [animateButton, setAnimateButton] = useState(null);
-  const [userProfile, setUserProfile] = useState(null);
-  
-  // Load user profile on component mount
-  useEffect(() => {
-    const profile = localStorage.getItem('userProfile');
-    if (profile) {
-      setUserProfile(JSON.parse(profile));
-    }
-  }, []);
+  const [userProfile] = useState(loadProfile);
+  const [saveFailed, setSaveFailed] = useState(false);
   
   // Get current document types based on user profession
   const currentDocTypes = userProfile ? getDocTypesByProfession(userProfile.userType) : getDocTypesByProfession();
   
-  // Loading screen typing simulation
-  const mockLines = [
-    "Parties identified…",
-    "Key dates set…",
-    "Clauses adapted…",
-    "Formatting applied…",
-    "Review pass complete…",
-  ];
-
   useEffect(() => {
     if (stage !== "loading") return;
 
@@ -310,43 +237,23 @@ export default function DraftingPage() {
       cancelAnimationFrame(rafId);
       setLoadingProgress(100);
       // Smooth transition to documents preview after brief delay
-      setTimeout(() => {
-        try {
-          const existingDocs = JSON.parse(localStorage.getItem('generatedDocuments') || '[]');
-          const title = selectedDoc?.name || 'Generated Document';
-          const clientName = (client && (client.name || client.firmName)) || formData[1] || 'Client';
-          const today = new Date().toISOString().slice(0,10);
-          const newDoc = {
-            id: Date.now(),
-            title,
-            type: 'Template',
-            client: clientName,
-            createdDate: today,
-            lastModified: today,
-            status: 'In Review',
-            size: '—',
-          };
-          localStorage.setItem('generatedDocuments', JSON.stringify([newDoc, ...existingDocs]));
-
-          if (client) {
-            const clientsData = JSON.parse(localStorage.getItem('clientsData') || '[]');
-            const idx = clientsData.findIndex((c) => c.id === client.id);
-            if (idx >= 0) {
-              clientsData[idx].documents = (Number(clientsData[idx].documents) || 0) + 1;
-            } else {
-              clientsData.push({
-                ...client,
-                documents: 1,
-                pinned: false,
-                joinDate: client.joinDate || today,
-              });
-            }
-            localStorage.setItem('clientsData', JSON.stringify(clientsData));
-          }
-        } catch (e) {}
-
+      const title = selectedDoc.name;
+      const today = toISODate();
+      const newDoc = {
+        id: Date.now(),
+        title,
+        client: client?.name || client?.firmName || formData[1] || "Client",
+        clientId: client?.id,
+        createdDate: today,
+        lastModified: today,
+        status: "In Review",
+        content: buildDocumentText(title, formQuestions.map((q) => ({ id: q.id, question: q.question, answer: formData[q.id] }))),
+      };
+      if (saveDocuments([newDoc, ...loadDocuments()])) {
         navigate("/documents-overview", { state: { justGenerated: true } });
-      }, 200);
+      } else {
+        setSaveFailed(true);
+      }
     }, totalMs);
 
     return () => {
@@ -354,7 +261,7 @@ export default function DraftingPage() {
       cancelAnimationFrame(rafId);
       clearTimeout(doneTimer);
     };
-  }, [stage, navigate, selectedDoc, client, formData]);
+  }, [stage, navigate, selectedDoc, client, formData, formQuestions]);
 
   // Prefill form when arriving from Client Vault
   useEffect(() => {
@@ -363,10 +270,9 @@ export default function DraftingPage() {
     const updated = { ...formData };
     formQuestions.forEach((q) => {
       const ql = (q.question || '').toLowerCase();
+      // Only the client's own fields: other parties' details must be asked for
       if (ql.includes("client name")) updated[q.id] = client.name || client.firmName || '';
-      if (ql.includes("client address") || ql.includes("address")) updated[q.id] = client.firmAddress || '';
-      if (ql.includes("contact") || ql.includes("phone")) updated[q.id] = client.phone || '';
-      if (ql.includes("email")) updated[q.id] = client.email || '';
+      if (ql.includes("client address")) updated[q.id] = client.firmAddress || '';
     });
     if (Object.keys(updated).length > Object.keys(formData).length) setFormData(updated);
   }, [stage, selectedDoc, client, formQuestions, formData]);
@@ -389,26 +295,13 @@ export default function DraftingPage() {
     return fullName ? fullName.split(' ')[0] : 'User';
   };
 
-  // Load user profile from localStorage
+  // Show the saved choice when moving between questions
   useEffect(() => {
-    const profile = localStorage.getItem('userProfile');
-    if (profile) {
-      try {
-        const parsedProfile = JSON.parse(profile);
-        setUserProfile(parsedProfile);
-      } catch (error) {
-        console.error('Error parsing user profile:', error);
-      }
-    }
-  }, []);
-
-  // Cleanup error timers when step changes or component unmounts
-  useEffect(() => {
-    return () => {
-      // Clear all timers when component unmounts or step changes
-      Object.values(errorTimers).forEach(timer => clearTimeout(timer));
-    };
-  }, [currentStep, errorTimers]);
+    const question = formQuestions[currentStep];
+    setSelectedOption(question?.type === "options" ? formData[question.id] ?? null : null);
+    setHoveredOption(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the question changes
+  }, [currentStep, formQuestions]);
 
   // Button animation function
   const animateButtonClick = (buttonType) => {
@@ -417,42 +310,15 @@ export default function DraftingPage() {
   };
 
   // Function to set error with auto-removal after 3 seconds
-  const setErrorWithTimer = (fieldId, errorMessage) => {
-    // Clear existing timer for this field
-    if (errorTimers[fieldId]) {
-      clearTimeout(errorTimers[fieldId]);
-    }
-
-    // Set the error
-    setFormErrors(prev => ({
-      ...prev,
-      [fieldId]: errorMessage
-    }));
-
-    // Set timer to remove error after 3 seconds
-    const timer = setTimeout(() => {
-      setFormErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[fieldId];
-        return newErrors;
-      });
-      setErrorTimers(prev => {
-        const newTimers = { ...prev };
-        delete newTimers[fieldId];
-        return newTimers;
-      });
-    }, 3000);
-
-    setErrorTimers(prev => ({
-      ...prev,
-      [fieldId]: timer
-    }));
+  // Stays on screen until the answer changes
+  const setFieldError = (fieldId, message) => {
+    setFormErrors(prev => ({ ...prev, [fieldId]: message }));
   };
 
   // Validation helper functions
   const validatePhoneNumber = (phone) => {
     // Remove spaces, dashes, and parentheses
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
+    const cleaned = phone.replace(/[\s\-()]/g, '');
     // Check if it's all digits (with optional + at start)
     return /^\+?\d{10,15}$/.test(cleaned);
   };
@@ -485,13 +351,13 @@ export default function DraftingPage() {
     if (currentQuestion.required) {
       if (currentQuestion.type === "options") {
         if (!selectedOption) {
-          setErrorWithTimer(currentQuestion.id, "This field is required");
+          setFieldError(currentQuestion.id, "This field is required");
           return false;
         }
       } else {
         const fieldValue = formData[currentQuestion.id];
         if (!fieldValue || fieldValue.trim() === "") {
-          setErrorWithTimer(currentQuestion.id, "This field is required");
+          setFieldError(currentQuestion.id, "This field is required");
           return false;
         }
       }
@@ -504,25 +370,34 @@ export default function DraftingPage() {
         const questionLower = currentQuestion.question.toLowerCase();
         
         // Validate contact/phone numbers
-        if (questionLower.includes("contact") || questionLower.includes("phone") || questionLower.includes("number")) {
+        if (questionLower.includes("contact") || questionLower.includes("phone")) {
           if (!validatePhoneNumber(fieldValue)) {
-            setErrorWithTimer(currentQuestion.id, "Please enter a valid phone number (10-15 digits)");
+            setFieldError(currentQuestion.id, "Please enter a valid phone number (10-15 digits)");
             return false;
           }
         }
         
+        // Validate amounts and durations
+        if (/amount|deposit|price|charges|penalty|\((years|days)\)/.test(questionLower)) {
+          const number = Number(fieldValue.replace(/[₹$,\s]/g, ""));
+          if (!Number.isFinite(number) || number < 0) {
+            setFieldError(currentQuestion.id, "Please enter a number, for example 5000");
+            return false;
+          }
+        }
+
         // Validate email
         if (questionLower.includes("email")) {
           if (!validateEmail(fieldValue)) {
-            setErrorWithTimer(currentQuestion.id, "Please enter a valid email address");
+            setFieldError(currentQuestion.id, "Please enter a valid email address");
             return false;
           }
         }
         
         // Validate names (must be at least 3 characters)
-        if (questionLower.includes("name") && !questionLower.includes("company") && !questionLower.includes("firm")) {
+        if (/\bname\b/.test(questionLower) && !questionLower.includes("company") && !questionLower.includes("firm")) {
           if (!validateName(fieldValue)) {
-            setErrorWithTimer(currentQuestion.id, "Name must be at least 3 characters long");
+            setFieldError(currentQuestion.id, "Name must be at least 3 characters long");
             return false;
           }
         }
@@ -530,19 +405,24 @@ export default function DraftingPage() {
         // Validate addresses (must be at least 10 characters)
         if (questionLower.includes("address")) {
           if (!validateAddress(fieldValue)) {
-            setErrorWithTimer(currentQuestion.id, "Address must be at least 10 characters long");
+            setFieldError(currentQuestion.id, "Address must be at least 10 characters long");
             return false;
           }
         }
         
-        // Validate dates - check if year is in range
-        if (currentQuestion.type === "date") {
-          const year = new Date(fieldValue).getFullYear();
-          if (!validateYear(year.toString())) {
-            setErrorWithTimer(currentQuestion.id, "Year must be between 1800 and 2200");
-            return false;
-          }
-        }
+      }
+    }
+
+    if (currentQuestion.type === "date" && formData[currentQuestion.id]) {
+      const value = formData[currentQuestion.id];
+      if (!validateYear(value.slice(0, 4))) {
+        setFieldError(currentQuestion.id, "Year must be between 1800 and 2200");
+        return false;
+      }
+      const start = formQuestions.find((q) => /start date/i.test(q.question));
+      if (/end date/i.test(currentQuestion.question) && start && value <= formData[start.id]) {
+        setFieldError(currentQuestion.id, "End date must be after the start date");
+        return false;
       }
     }
 
@@ -559,6 +439,12 @@ export default function DraftingPage() {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (stage === "form") {
+        // Let a focused button or link do its own job on Enter
+        const control = e.target.closest?.("button, a");
+        const isAnsweredOption = control?.classList.contains("option-button") && control.classList.contains("selected");
+        if (e.key === "Enter" && control && !isAnsweredOption) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
         if (!isFormStarted && e.key === "Enter") {
           e.preventDefault();
           setIsFormStarted(true);
@@ -598,6 +484,7 @@ export default function DraftingPage() {
                 newHover = currentHover > 0 ? currentHover - 1 : currentQuestion.options.length - 1;
               }
               setHoveredOption(newHover);
+              setSelectedOption(currentQuestion.options[newHover].value);
             }
             // Enter to confirm selection
             if (e.key === "Enter" && !e.shiftKey) {
@@ -610,15 +497,13 @@ export default function DraftingPage() {
                 });
                 if (currentStep < formQuestions.length - 1) {
                   setCurrentStep(currentStep + 1);
-                  setSelectedOption(null);
-                  setHoveredOption(null);
                 } else {
                   // Show loading screen instead of alert
                   setStage("loading");
                 }
               } else if (currentQuestion.required) {
                 // Show validation error for required options
-                setErrorWithTimer(currentQuestion.id, "This field is required");
+                setFieldError(currentQuestion.id, "This field is required");
               }
             }
           } else {
@@ -643,8 +528,6 @@ export default function DraftingPage() {
             animateButtonClick('back');
             if (currentStep > 0) {
               setCurrentStep(currentStep - 1);
-              setSelectedOption(null);
-              setHoveredOption(null);
             }
           }
         }
@@ -653,7 +536,7 @@ export default function DraftingPage() {
 
     document.addEventListener("keydown", handleKeyPress);
     return () => document.removeEventListener("keydown", handleKeyPress);
-  }, [stage, isFormStarted, currentStep, formQuestions, formData, selectedOption, hoveredOption, navigate, currentDocTypes]);
+  }, [stage, isFormStarted, currentStep, formQuestions, formData, selectedOption, hoveredOption]); // eslint-disable-line react-hooks/exhaustive-deps -- helpers only read the state listed here
 
   const pageVariants = {
     initial: { opacity: 0, y: 20 },
@@ -670,7 +553,7 @@ export default function DraftingPage() {
   return (
     <div className="drafting-page-wrapper">
       <Navbar />
-      <div className="standard-content-container centered">
+      <main className="standard-content-container centered">
           {/* Fixed Back Button for form stage */}
           {stage === "form" && (
             <button
@@ -801,13 +684,13 @@ export default function DraftingPage() {
                     style={{ '--doc-color': doc.color }}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1, duration: 0.5 }}
+                    transition={{ delay: Math.min(i * 0.04, 0.4), duration: 0.3 }}
                     whileHover={{ scale: 1.05, y: -5 }}
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => {
+                        {...pressable(() => {
                           setSelectedDoc(doc);
                           setStage("form");
-                        }}
+                        })}
                       >
                     <div className="doc-tile-icon">{doc.icon}</div>
                     <h3 className="doc-tile-title">{doc.name}</h3>
@@ -899,17 +782,8 @@ export default function DraftingPage() {
                               onClick={() => {
                                 setSelectedOption(option.value);
                                 setHoveredOption(index);
-                                // Clear error and timer when user makes a selection
+                                // Clear the error when user makes a selection
                                 if (formErrors[formQuestions[currentStep].id]) {
-                                  // Clear the timer
-                                  if (errorTimers[formQuestions[currentStep].id]) {
-                                    clearTimeout(errorTimers[formQuestions[currentStep].id]);
-                                    setErrorTimers(prev => {
-                                      const newTimers = { ...prev };
-                                      delete newTimers[formQuestions[currentStep].id];
-                                      return newTimers;
-                                    });
-                                  }
                                   // Clear the error immediately
                                   setFormErrors(prev => {
                                     const newErrors = { ...prev };
@@ -930,7 +804,8 @@ export default function DraftingPage() {
                         </div>
                       ) : (
                         <input
-                          type={formQuestions[currentStep].type || "text"}
+                          type={formQuestions[currentStep].type === "date" ? "date" : "text"}
+                          aria-label={formQuestions[currentStep].question}
                           placeholder={formQuestions[currentStep].placeholder}
                           value={formData[formQuestions[currentStep].id] || ""}
                           onChange={(e) => {
@@ -938,17 +813,8 @@ export default function DraftingPage() {
                               ...formData,
                               [formQuestions[currentStep].id]: e.target.value,
                             });
-                            // Clear error and timer when user starts typing
+                            // Clear the error when user starts typing
                             if (formErrors[formQuestions[currentStep].id]) {
-                              // Clear the timer
-                              if (errorTimers[formQuestions[currentStep].id]) {
-                                clearTimeout(errorTimers[formQuestions[currentStep].id]);
-                                setErrorTimers(prev => {
-                                  const newTimers = { ...prev };
-                                  delete newTimers[formQuestions[currentStep].id];
-                                  return newTimers;
-                                });
-                              }
                               // Clear the error immediately
                               setFormErrors(prev => {
                                 const newErrors = { ...prev };
@@ -965,7 +831,7 @@ export default function DraftingPage() {
                   
                   {/* Error Message Display - Outside answer area */}
                   {formErrors[formQuestions[currentStep].id] && (
-                    <div className="error-message">
+                    <div className="error-message" role="alert">
                       {formErrors[formQuestions[currentStep].id]}
                     </div>
                   )}
@@ -978,8 +844,6 @@ export default function DraftingPage() {
                           onClick={() => {
                             animateButtonClick('back');
                             setCurrentStep(currentStep - 1);
-                            setSelectedOption(null);
-                            setHoveredOption(null);
                           }}
                           className={`nav-button-back ${animateButton === 'back' ? 'animate-border' : ''}`}
                         >
@@ -1006,8 +870,6 @@ export default function DraftingPage() {
                                   });
                                 }
                                 setCurrentStep(currentStep + 1);
-                                setSelectedOption(null);
-                                setHoveredOption(null);
                               }
                             }}
                             className={`nav-button-next ${animateButton === 'next' ? 'animate-border' : ''}`}
@@ -1079,7 +941,9 @@ export default function DraftingPage() {
               </div>
 
               <div className="doc-loading-progress">
-                <div className="doc-loading-label">Drafting your document…</div>
+                <div className="doc-loading-label" role="status">
+                  {saveFailed ? "Couldn't save: this browser is blocking or out of storage. Allow site data and try again." : "Drafting your document…"}
+                </div>
                 <div className="doc-loading-bar">
                   <div className="doc-loading-fill" style={{ width: `${loadingProgress}%` }} />
                 </div>
@@ -1087,7 +951,7 @@ export default function DraftingPage() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </main>
     </div>
   );
 }

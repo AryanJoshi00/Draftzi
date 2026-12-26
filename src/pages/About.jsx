@@ -4,7 +4,7 @@ import "../styles/About.css";
 export default function About() {
   const teamMembers = [
     {
-      name: "ARYAN JOSHI",
+      name: "Aryan Joshi",
       role: "UI/UX Developer & Co-Founder",
       email: "aryan.joshi@djsce.ac.in"
     },
@@ -31,7 +31,7 @@ export default function About() {
         <div className="about-hero-content">
           <h1 className="about-title">About Draftzi</h1>
           <p className="about-subtitle">
-            Revolutionizing legal document drafting with AI-powered solutions
+            A guided way to draft everyday legal documents
           </p>
         </div>
       </div>
@@ -41,9 +41,8 @@ export default function About() {
           <h2 className="section-title">Our Mission</h2>
           <p className="mission-text">
             At Draftzi, we believe that legal professionals should spend less time on paperwork 
-            and more time on what matters most - serving their clients. Our AI-powered platform 
-            streamlines document creation, compliance tracking, and client management, enabling 
-            legal teams to work more efficiently and effectively.
+            and more time on what matters most - serving their clients. Draftzi brings 
+            document drafting, compliance deadlines and client details together in one simple workspace.
           </p>
         </div>
       </div>
@@ -76,7 +75,7 @@ export default function About() {
       <div className="about-footer-section">
         <div className="about-container">
           <p className="project-note">
-            This website was made for Web Application Development Laboratory Mini Project.
+            Draftzi was made as a mini project for the Web Application Development Laboratory. It runs entirely in your browser.
           </p>
         </div>
       </div>

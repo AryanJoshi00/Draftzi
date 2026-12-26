@@ -40,16 +40,6 @@
   display: none; /* Chrome, Safari and Opera */
 }
 
-/* Hide scrollbars globally for this page */
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
-}
-
 /* Left Section - Profile and Metrics */
 .dashboard-left {
   width: 30%;
@@ -363,7 +353,7 @@
 
 .empty-state p {
   font-size: 1rem;
-  color: #94a3b8;
+  color: #64748b;
   margin: 0;
   line-height: 1.5;
 }
@@ -484,7 +474,7 @@
 
 /* CTA Button - Better positioning */
 .cta-btn {
-  background: #60a5fa;
+  background: #2563eb;
   color: #ffffff;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -502,7 +492,7 @@
 }
 
 .cta-btn:hover {
-  background: #3b82f6;
+  background: #1d4ed8;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(96, 165, 250, 0.3);
 }
@@ -525,13 +515,13 @@
 }
 
 .cta-btn.primary {
-  background: #60a5fa;
+  background: #2563eb;
   color: #ffffff;
   flex: 1;
 }
 
 .cta-btn.primary:hover {
-  background: #3b82f6;
+  background: #1d4ed8;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(96, 165, 250, 0.3);
 }
@@ -670,7 +660,7 @@
 }
 
 .profile-info .industry {
-  color: #9ca3af;
+  color: #64748b;
   font-style: italic;
   font-size: 0.8rem;
 }
@@ -920,4 +910,20 @@
 @media (max-width: 768px) {
   .dashboard-page-wrapper, .dashboard-page-wrapper .dashboard-container { width: 100%; box-sizing: border-box; }
   .dashboard-slogan .slogan-text { white-space: normal; }
+}
+
+/* The slogan sits under the overview chart, in full */
+@media (min-width: 769px) {
+  .dashboard-slogan { left: auto; right: 48px; width: calc(65% - 62px); transform: none; bottom: 56px; }
+  .dashboard-slogan .slogan-text { width: auto; animation: none; opacity: 1; }
+  .dashboard-right .section-title { font-size: 1.8rem; }
+  .metric-detail-container { overflow: auto; }
+}
+
+/* Short laptop screens: scroll the panel instead of overlapping its parts */
+.metric-detail-container > * { flex-shrink: 0; }
+.metric-detail-container .deadlines-preview { flex: 0 0 auto; }
+.metric-detail-container .deadline-info { text-align: left; }
+@media (min-width: 769px) {
+  .dashboard-page-wrapper .dashboard-right h2.section-title { font-size: 1.8rem !important; line-height: 1.25; margin: 0; }
 }

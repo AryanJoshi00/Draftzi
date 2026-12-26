@@ -2,7 +2,7 @@ import React from "react";
 import { Zap, Lock, Calendar, LayoutDashboard } from "lucide-react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import "./SolutionSection.css";
-import dashboardScreenshot from "../assets/images/dashboard-screenshot.png";
+import documentsPreview from "../assets/images/documents-preview.webp";
 
 export default function SolutionSection() {
   const [ref, isVisible] = useScrollAnimation({
@@ -19,7 +19,7 @@ export default function SolutionSection() {
             Draftzi turns Draft Hard into Draft Smart
           </h2>
           <p className="solution-subtitle">
-            Automate your document workflow with intelligent templates and AI assistance
+            Guided questions, saved clients and deadlines in one place
           </p>
         </div>
 
@@ -29,9 +29,9 @@ export default function SolutionSection() {
               <div className="feature-icon">
                 <Zap size={24} />
               </div>
-              <h3 className="feature-title">AI Drafting Engine</h3>
+              <h3 className="feature-title">Guided Drafting</h3>
               <p className="feature-text">
-                NDAs, MoAs, Affidavits, Offer Letters & more generated instantly.
+                NDAs, rent agreements, notices, offer letters and more, built from your answers.
               </p>
             </div>
 
@@ -41,7 +41,7 @@ export default function SolutionSection() {
               </div>
               <h3 className="feature-title">Client Vault</h3>
               <p className="feature-text">
-                Save client data once, auto-fill documents forever.
+                Save a client once and their name and address fill in when you draft.
               </p>
             </div>
 
@@ -51,7 +51,7 @@ export default function SolutionSection() {
               </div>
               <h3 className="feature-title">Compliance Calendar</h3>
               <p className="feature-text">
-                Never miss a deadline with intelligent reminders.
+                Add deadlines per client and see what is due in the next two weeks.
               </p>
             </div>
 
@@ -61,7 +61,7 @@ export default function SolutionSection() {
               </div>
               <h3 className="feature-title">Smart Dashboard</h3>
               <p className="feature-text">
-                Track pending work, filings & recent documents.
+                See your clients, drafts and upcoming deadlines at a glance.
               </p>
             </div>
           </div>
@@ -69,16 +69,7 @@ export default function SolutionSection() {
           {/* Dashboard Screenshot */}
           <div className="solution-visual stagger-item">
             <div className="dashboard-screenshot">
-              <img 
-                src={dashboardScreenshot} 
-                alt="Draftzi Dashboard" 
-                style={{ 
-                  width: '100%', 
-                  height: 'auto', 
-                  borderRadius: '20px',
-                  boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
-                }}
-              />
+              <img src={documentsPreview} width="1741" height="1064" loading="lazy" alt="Documents list with the status of each draft" style={{ width: "100%", height: "auto" }} />
             </div>
           </div>
         </div>

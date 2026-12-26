@@ -3,6 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import "../styles/MenuOptionPages.css";
 
+const FAQS = [
+  ["How do I draft a document?", "Open the dashboard, choose Documents Generated, then Draft New Document. Pick a type and answer the questions."],
+  ["How do I edit or download a draft?", "Open Documents Overview and use the buttons beside the document. Downloads open in Word."],
+  ["How do I draft for an existing client?", "In Client Vault, choose Draft New Document on the client. Their name and address are filled in for you."],
+  ["Where is my data kept?", "Only in this browser. Clearing your site data removes it, and it does not appear on other devices."],
+  ["Is this legal advice?", "No. Draftzi is a student project. Have a lawyer review any document before you sign it."],
+];
+
 export default function Help() {
   const navigate = useNavigate();
   return (
@@ -21,7 +29,12 @@ export default function Help() {
               </div>
             </div>
             <div className="deadlines-grid">
-              <div className="deadline-card"><div className="deadline-header"><div className="deadline-title-section"><h3 className="deadline-title">Getting Started</h3></div></div><div className="deadline-details"><div className="detail-row">Content coming soon...</div></div></div>
+              {FAQS.map(([question, answer]) => (
+                <div className="deadline-card" key={question}>
+                  <div className="deadline-header"><div className="deadline-title-section"><h2 className="deadline-title">{question}</h2></div></div>
+                  <div className="deadline-details"><div className="detail-row">{answer}</div></div>
+                </div>
+              ))}
             </div>
           </main>
         </div>

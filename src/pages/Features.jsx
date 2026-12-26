@@ -6,8 +6,8 @@ import {
   FaClock, 
   FaFileContract, 
   FaSearch, 
-  FaCloud,
-  FaLock,
+  FaDownload,
+  FaClipboardCheck,
   FaChartLine,
   FaUsers,
   FaCheckCircle
@@ -20,57 +20,57 @@ export default function Features() {
   const features = [
     {
       icon: <FaRocket />,
-      title: "AI-Powered Drafting",
-      description: "Generate professional legal documents in minutes with our advanced AI technology."
+      title: "Guided Drafting",
+      description: "Answer one question at a time and get a draft built from your answers."
     },
     {
       icon: <FaShieldAlt />,
-      title: "Secure & Compliant",
-      description: "Bank-level encryption ensures your documents and client data are always protected."
+      title: "Private by Default",
+      description: "There is no server. Your clients and documents are stored only in your own browser."
     },
     {
       icon: <FaClock />,
       title: "Save Time",
-      description: "Reduce document creation time by up to 90% with automated drafting workflows."
+      description: "Start from a saved client and skip typing the same details again."
     },
     {
       icon: <FaFileContract />,
-      title: "Template Library",
-      description: "Access hundreds of pre-built legal document templates for every use case."
+      title: "Built for Your Role",
+      description: "Different document types for lawyers, HR managers, and CAs and company secretaries."
     },
     {
       icon: <FaSearch />,
-      title: "Smart Search",
-      description: "Find documents, clients, and deadlines instantly with intelligent search capabilities."
+      title: "Quick Search",
+      description: "Find clients by name, phone, firm or GST number, and documents by title or client."
     },
     {
-      icon: <FaCloud />,
-      title: "Cloud Storage",
-      description: "Access your documents from anywhere, anytime with secure cloud storage."
+      icon: <FaDownload />,
+      title: "Word Downloads",
+      description: "Edit a draft on the page, then download it as a file that opens in Word."
     },
     {
-      icon: <FaLock />,
-      title: "Access Control",
-      description: "Manage permissions and control who can view or edit your documents."
+      icon: <FaClipboardCheck />,
+      title: "Review Status",
+      description: "Mark each document as draft, in review, approved or rejected."
     },
     {
       icon: <FaChartLine />,
-      title: "Analytics Dashboard",
-      description: "Track document generation, client activity, and compliance deadlines at a glance."
+      title: "Dashboard",
+      description: "See clients, documents and upcoming deadlines at a glance."
     },
     {
       icon: <FaUsers />,
       title: "Client Management",
-      description: "Organize and manage all your clients in one centralized vault."
+      description: "Keep client details, notes and document counts in one vault."
     }
   ];
 
   const benefits = [
-    "No credit card required",
-    "Cancel anytime",
-    "24/7 customer support",
-    "Regular feature updates",
-    "99.9% uptime guarantee"
+    "Free to use",
+    "No account or password needed",
+    "Works on phones and desktops",
+    "Usable with just a keyboard",
+    "Your data stays in your browser"
   ];
 
   return (

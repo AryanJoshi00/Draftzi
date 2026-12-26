@@ -13,7 +13,7 @@
   padding: 100px 0;
   background: #4a5fd4;
   color: #fff;
-  overflow: hidden;
+  overflow: clip; /* unlike hidden, focus cannot scroll it sideways */
 }
 
 .section-header {
@@ -31,8 +31,8 @@
   -webkit-text-fill-color: initial;
 }
 
-.section-title {
-  font-size: 65px !important;
+.section-sticky .section-title {
+  font-size: 65px;
   font-weight: 900;
   margin: 0 0 16px 0;
   color: #ffffff;
@@ -230,7 +230,7 @@
     -webkit-text-fill-color: initial;
   }
 
-  .section-title {
+  .section-sticky .section-title {
     font-size: 36px;
     margin-bottom: 10px;
     text-align: center !important;

@@ -14,10 +14,9 @@ export default function Pricing() {
       description: "Perfect for individuals getting started",
       features: [
         "5 documents per month",
-        "Basic templates",
+        "Basic document types",
         "Client vault (up to 10 clients)",
-        "Email support",
-        "Community access"
+        "Word downloads"
       ],
       cta: "Get Started",
       popular: false
@@ -25,18 +24,16 @@ export default function Pricing() {
     {
       name: "Professional",
       price: "$29",
-      period: "per month",
+      period: "month",
       description: "For growing legal practices",
       features: [
         "Unlimited documents",
-        "All premium templates",
+        "All document types",
         "Unlimited clients",
-        "Priority support",
-        "Advanced analytics",
         "Compliance calendar",
-        "Document versioning"
+        "Dashboard and charts"
       ],
-      cta: "Start Free Trial",
+      cta: "Try the Demo",
       popular: true
     },
     {
@@ -46,14 +43,10 @@ export default function Pricing() {
       description: "For large firms and teams",
       features: [
         "Everything in Professional",
-        "Team collaboration",
-        "Custom integrations",
-        "Dedicated account manager",
-        "SLA guarantee",
-        "Custom templates",
-        "API access"
+        "Custom document types",
+        "Help getting set up"
       ],
-      cta: "Contact Sales",
+      cta: "Contact Us",
       popular: false
     }
   ];
@@ -64,7 +57,7 @@ export default function Pricing() {
         <div className="pricing-hero-content">
           <h1 className="pricing-title">Simple, Transparent Pricing</h1>
           <p className="pricing-subtitle">
-            Choose the plan that works best for your practice
+            Sample plans for this demo. Nothing is charged, and every feature is free to try.
           </p>
         </div>
       </div>
@@ -79,7 +72,7 @@ export default function Pricing() {
               >
                 {plan.popular && <div className="popular-badge">Most Popular</div>}
                 <div className="plan-header">
-                  <h3 className="plan-name">{plan.name}</h3>
+                  <h2 className="plan-name">{plan.name}</h2>
                   <div className="plan-price">
                     <span className="price">{plan.price}</span>
                     {plan.period !== "Forever" && plan.period !== "pricing" && (
@@ -98,7 +91,7 @@ export default function Pricing() {
                 </ul>
                 <button 
                   className={`plan-cta ${plan.popular ? 'popular-cta' : ''}`}
-                  onClick={() => navigate("/signup")}
+                  onClick={() => navigate(plan.cta === "Contact Us" ? "/contact" : "/signup")}
                 >
                   {plan.cta}
                 </button>
@@ -113,20 +106,20 @@ export default function Pricing() {
           <h2 className="section-title">Frequently Asked Questions</h2>
           <div className="faq-grid">
             <div className="faq-item">
-              <h4>Can I change plans later?</h4>
-              <p>Yes, you can upgrade or downgrade your plan at any time. Changes take effect immediately.</p>
+              <h3>Do I have to pay?</h3>
+              <p>No. The plans show how pricing could look. Everything in the demo is free.</p>
             </div>
             <div className="faq-item">
-              <h4>Is there a free trial?</h4>
-              <p>Yes! Professional plan includes a 14-day free trial. No credit card required.</p>
+              <h3>Do I need an account?</h3>
+              <p>No. Tell us your name and role, or go straight to the dashboard.</p>
             </div>
             <div className="faq-item">
-              <h4>What payment methods do you accept?</h4>
-              <p>We accept all major credit cards, PayPal, and bank transfers for Enterprise plans.</p>
+              <h3>Where is my data stored?</h3>
+              <p>Only in your browser. Clearing your site data removes it.</p>
             </div>
             <div className="faq-item">
-              <h4>Do you offer refunds?</h4>
-              <p>Yes, we offer a 30-day money-back guarantee on all paid plans.</p>
+              <h3>Can I use the documents as they are?</h3>
+              <p>Treat them as a first draft and have a lawyer review them. Draftzi does not give legal advice.</p>
             </div>
           </div>
         </div>

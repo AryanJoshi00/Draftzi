@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowRight, Play } from "lucide-react";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import "./Hero.css";
-import heroImg from "../assets/images/heroimg.png";
+import heroImg from "../assets/images/hero-preview.webp";
 
 export default function Hero() {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export default function Hero() {
       <div className={`hero-container ${isVisible ? 'animate-in' : ''}`}>
         <div className="hero-content">
           <div className="hero-badge stagger-item">
-            <span className="badge-text">✨ AI-Powered Legal Drafting</span>
+            <span className="badge-text">✨ Guided Legal Drafting</span>
           </div>
           
           <h1 className="hero-title stagger-item">
@@ -37,8 +37,8 @@ export default function Hero() {
 
 
           <p className="hero-subtitle stagger-item">
-            Draftzi is your AI co-pilot for all paperwork.<br />
-            Why wrestle with drafts when Draftzi drafts for you?
+            Answer a few questions and get a draft you can edit.<br />
+            Why wrestle with a blank page when Draftzi drafts for you?
           </p>
           
           <div className="hero-actions stagger-item">
@@ -49,36 +49,21 @@ export default function Hero() {
             
             <button className="hero-cta secondary" onClick={() => navigate("/dashboard")}>
               <Play size={18} />
-              <span>Watch Demo</span>
+              <span>Try the Demo</span>
             </button>
           </div>
           
           <div className="hero-social-proof stagger-item">
             <p className="social-proof-text">
-              Trusted by <strong>1000+</strong> legal professionals
+              Free demo. No account needed, and your data stays in your browser.
             </p>
-            <div className="social-proof-avatars">
-              <div className="avatar"></div>
-              <div className="avatar"></div>
-              <div className="avatar"></div>
-              <div className="avatar more">+</div>
-            </div>
           </div>
         </div>
         
         <div className="hero-visual stagger-item">
           {/* Hero Image */}
           <div className="hero-dashboard-screenshot">
-            <img 
-              src={heroImg} 
-              alt="Draftzi Hero" 
-              style={{ 
-                width: '100%', 
-                height: 'auto', 
-                borderRadius: '20px',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)'
-              }}
-            />
+            <img src={heroImg} width="1808" height="1280" alt="The Draftzi dashboard with a finished rent agreement in front of it" style={{ width: "100%", height: "auto" }} />
           </div>
         </div>
       </div>
