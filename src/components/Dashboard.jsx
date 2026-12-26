@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useDashboardData } from "../hooks/useDashboardData";
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend, AreaChart, Area } from "recharts";
 import {
   FaUser,
@@ -19,6 +21,8 @@ import "../styles/Dashboard.css";
 import lawyerImage from "@assets/images/lawyer.png";
 import hrwomanImage from "@assets/images/HRwoman.png";
 import cacsImage from "@assets/images/cacs.png";
+
+const BackendDashboard = lazy(() => import("./BackendDashboard"));
 
 // Custom hook for number animation
 const useCountAnimation = (endValue, duration = 1500, delay = 0) => {
@@ -76,7 +80,11 @@ export default function Dashboard() {
   const storedProfile = (() => {
     try { return JSON.parse(localStorage.getItem('userProfile') || 'null'); } catch { return null; }
   })();
-  const userProfile = userProfileState || storedProfile;
+  const { isConfigured, userProfile: accountProfile } = useAuth();
+  const backend = useDashboardData();
+  const userProfile = accountProfile
+    ? { name: accountProfile.full_name, userType: accountProfile.user_type, industry: accountProfile.industry }
+    : userProfileState || storedProfile;
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState(null);
@@ -86,14 +94,12 @@ export default function Dashboard() {
   const sidebarRef = useRef(null);
   const overlayRef = useRef(null);
 
-  // Constants for metrics
-  const METRICS = {
-    totalClients: 153,
-    documentsGenerated: 263,
-    upcomingDeadlines: 3,
-  };
+  // Real numbers when Supabase is configured, sample numbers in demo mode
+  const METRICS = isConfigured
+    ? backend.data.dashboardStats
+    : { totalClients: 153, documentsGenerated: 263, upcomingDeadlines: 3 };
 
-  const SAVED_TIME = 134;
+  const SAVED_TIME = isConfigured ? METRICS.savedTime : 134;
 
   // Custom hook for the saved time animation
   const { currentValue: animatedSavedTime } = useCountAnimation(SAVED_TIME, 2000, 500);
@@ -286,6 +292,11 @@ export default function Dashboard() {
 
         {/* Right Section - Main Content */}
         <div className="dashboard-right">
+          {isConfigured && (
+            <Suspense fallback={null}>
+              <BackendDashboard {...backend} />
+            </Suspense>
+          )}
           {selectedMetric ? (
             <div
               className={`metric-detail-container ${

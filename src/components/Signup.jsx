@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 import "../styles/Signup.css";
 import lawyerImage from "@assets/images/lawyer.png";
 import hrwomanImage from "@assets/images/HRwoman.png";
@@ -11,9 +12,13 @@ export default function Signup() {
   const navigate = useNavigate();
   const [selectedType, setSelectedType] = useState(null);
   const [currentStep, setCurrentStep] = useState(1);
+  const { signUp, isConfigured } = useAuth();
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    password: "",
+    confirmPassword: "",
     industry: "",
     customIndustry: "",
   });
@@ -81,6 +86,15 @@ export default function Signup() {
       newErrors.email = "Please enter a valid email address";
     }
 
+    // A password is only needed when real accounts are switched on
+    if (isConfigured) {
+      if ((formData.password || "").length < 6) {
+        newErrors.password = "Password must be at least 6 characters";
+      } else if (formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword = "Passwords do not match";
+      }
+    }
+
     // Industry is now optional, but if custom industry is selected, it must be filled
     if (formData.industry === "Others" && !formData.customIndustry.trim()) {
       newErrors.customIndustry = "Please specify your industry";
@@ -90,8 +104,29 @@ export default function Signup() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const createAccount = async () => {
+    setLoading(true);
+    const { data, error } = await signUp(formData.email, formData.password, {
+      full_name: formData.name,
+      user_type: selectedType,
+      industry: formData.industry === "Others" ? formData.customIndustry : formData.industry,
+    });
+    setLoading(false);
+    if (error) {
+      setErrors({ submit: error.message });
+    } else if (data?.session) {
+      navigate("/profile-setup");
+    } else {
+      navigate("/signup/verify-email", { state: { email: formData.email } });
+    }
+  };
+
   const handleGetStarted = () => {
     if (validateForm()) {
+      if (isConfigured) {
+        createAccount();
+        return;
+      }
       // Navigate to dashboard with user profile data
       const userProfile = {
         name: formData.name,
@@ -206,6 +241,33 @@ export default function Signup() {
                 )}
               </div>
 
+              {isConfigured && (
+                <>
+                <div className="form-group">
+                  <input
+                    type="password"
+                    name="password"
+                    placeholder="Create a password"
+                    value={formData.password || ""}
+                    onChange={handleInputChange}
+                    className={errors.password ? "error" : ""}
+                  />
+                  {errors.password && <div className="error-message">{errors.password}</div>}
+                </div>
+                <div className="form-group">
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    placeholder="Confirm your password"
+                    value={formData.confirmPassword || ""}
+                    onChange={handleInputChange}
+                    className={errors.confirmPassword ? "error" : ""}
+                  />
+                  {errors.confirmPassword && <div className="error-message">{errors.confirmPassword}</div>}
+                </div>
+                </>
+              )}
+
               <div className="form-group select-group">
                 <FaBriefcase className="icon" />
                 <select
@@ -273,7 +335,9 @@ export default function Signup() {
                 </div>
               )}
 
-              <button className="get-started-btn" onClick={handleGetStarted}>
+              {errors.submit && <div className="error-message">{errors.submit}</div>}
+
+              <button className="get-started-btn" onClick={handleGetStarted} disabled={loading}>
                 Get Started
               </button>
 
