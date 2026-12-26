@@ -6,6 +6,8 @@
 
 A college mini project for the Web Application Development Lab. It is a front-end prototype: there is no server or account system, and what you enter stays in your browser's local storage. It is not legal advice.
 
+![Draftzi home page](docs/screenshots/draftzi.jpg)
+
 ## What's in it
 
 - Guided questions for each document type
@@ -24,3 +26,7 @@ cd draftzi
 npm install
 npm run dev
 ```
+
+## License
+
+[MIT License](LICENSE).
