@@ -699,3 +699,15 @@
     transform: rotate(360deg);
   }
 }
+
+/* Phones and tablets: the calendar shrinks to the screen */
+@media (max-width: 1024px) {
+  .calendar-split { grid-template-columns: minmax(0, 1fr); }
+  .split-left, .split-right { min-width: 0; }
+}
+@media (max-width: 480px) {
+  .day-names, .calendar-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .day-name { padding: 0.5rem 0; font-size: 0.65rem; letter-spacing: 0; }
+  .calendar-day { padding: 0.35rem; min-width: 0; min-height: 48px; }
+  .right-header { flex-wrap: wrap; }
+}

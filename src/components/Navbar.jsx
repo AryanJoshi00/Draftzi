@@ -172,7 +172,7 @@ export default function Navbar() {
             <div className="navbar-auth">
               <button
                 className="auth-btn login-btn"
-                onClick={isConfigured ? () => handleNavClick("/login") : undefined}
+                onClick={() => handleNavClick(isConfigured ? "/login" : "/signup")}
               >
                 Login
               </button>
@@ -289,7 +289,7 @@ export default function Navbar() {
           <div className="mobile-auth">
             <button
               className="auth-btn login-btn"
-              onClick={isConfigured ? () => handleNavClick("/login") : undefined}
+              onClick={() => handleNavClick(isConfigured ? "/login" : "/signup")}
             >
               Login
             </button>

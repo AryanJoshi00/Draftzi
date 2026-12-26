@@ -31,3 +31,10 @@
   .mop-sidebar { position:static; flex-direction:row; flex-wrap:wrap; gap:8px; }
 }
 
+/* Phones: label above its input */
+@media (max-width: 600px) {
+  .mop-grid, .mop-layout { grid-template-columns: minmax(0, 1fr); }
+  .mop-row { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+  .mop-row label { min-width: 0; }
+  .mop-row input, .mop-row select { flex: none; width: 100%; min-width: 0; box-sizing: border-box; }
+}

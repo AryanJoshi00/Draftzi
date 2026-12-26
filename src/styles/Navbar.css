@@ -504,3 +504,6 @@
 .mobile-sign-out-btn:hover {
   color: #c0392b;
 }
+
+/* The phone menu must be readable over page content */
+.mobile-menu { background: #ffffff; }

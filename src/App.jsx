@@ -24,6 +24,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 // Backend-only screens, downloaded only when they are used
 const Login = lazy(() => import("./components/Login"));
 const ForgotPassword = lazy(() => import("./components/ForgotPassword"));
+const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const VerifyEmail = lazy(() => import("./components/VerifyEmail"));
 const ProfileSetup = lazy(() => import("./components/ProfileSetup"));
 const PendingDocuments = lazy(() => import("./components/PendingDocuments"));
@@ -114,6 +115,7 @@ function App() {
         <Route path="/contact" element={<div className="app-wrapper"><Navbar /><Contact /></div>} />
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/signup/verify-email" element={<VerifyEmail />} />
         <Route path="/profile-setup" element={<ProtectedRoute><ProfileSetup /></ProtectedRoute>} />
         <Route path="/pending-documents" element={<ProtectedRoute><div className="pending-documents-page"><Navbar /><PendingDocuments /></div></ProtectedRoute>} />

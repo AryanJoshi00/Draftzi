@@ -47,7 +47,7 @@ export default function Hero() {
               <ArrowRight size={20} />
             </button>
             
-            <button className="hero-cta secondary">
+            <button className="hero-cta secondary" onClick={() => navigate("/dashboard")}>
               <Play size={18} />
               <span>Watch Demo</span>
             </button>

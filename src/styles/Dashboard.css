@@ -910,3 +910,14 @@
 .summary-pill { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0.5rem; text-align: center; }
 .summary-pill .label { display: block; font-size: 0.7rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.4px; }
 .summary-pill .value { display: block; font-size: 1rem; font-weight: 700; color: #1a3a8a; }
+
+/* Phones: headings and the slogan must fit the screen */
+@media (max-width: 768px) {
+  .dashboard-right .section-title { font-size: 1.6rem !important; line-height: 1.25; }
+  .dashboard-slogan { position: static; transform: none; animation: none; opacity: 1; margin-top: 16px; }
+}
+
+@media (max-width: 768px) {
+  .dashboard-page-wrapper, .dashboard-page-wrapper .dashboard-container { width: 100%; box-sizing: border-box; }
+  .dashboard-slogan .slogan-text { white-space: normal; }
+}
