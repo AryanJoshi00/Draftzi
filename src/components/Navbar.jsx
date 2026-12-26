@@ -90,7 +90,7 @@ export default function Navbar() {
         {/* Auth Buttons - hidden on dashboard */}
         {!["/dashboard","/client-vault","/documents-overview","/compliance-calendar","/notifications","/profile-settings","/upgrade-plan","/account-settings","/help"].includes(location.pathname) && (
           <div className="navbar-auth">
-            <button className="auth-btn login-btn">Login</button>
+            <button className="auth-btn login-btn" onClick={() => handleNavClick("/signup")}>Login</button>
           </div>
         )}
 
@@ -156,7 +156,7 @@ export default function Navbar() {
           Contact
         </a>
         <div className="mobile-auth">
-          <button className="auth-btn login-btn">Login</button>
+          <button className="auth-btn login-btn" onClick={() => handleNavClick("/signup")}>Login</button>
         </div>
       </div>
     </nav>

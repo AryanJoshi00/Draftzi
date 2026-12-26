@@ -982,3 +982,7 @@
     font-size: 13px;
   }
 }
+/* Phones: keep the content below the back button */
+@media (max-width: 768px) {
+  .home-screen { padding-top: 64px; }
+}

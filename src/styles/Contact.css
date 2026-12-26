@@ -70,13 +70,13 @@
   gap: 24px;
 }
 
-.form-group {
+.contact-form .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.form-group label {
+.contact-form .form-group label {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -90,8 +90,8 @@
   font-size: 18px;
 }
 
-.form-group input,
-.form-group textarea {
+.contact-form .form-group input,
+.contact-form .form-group textarea {
   padding: 14px 16px;
   border: 2px solid #e2e8f0;
   border-radius: 12px;
@@ -102,14 +102,14 @@
   color: #1a1a1a;
 }
 
-.form-group input:focus,
-.form-group textarea:focus {
+.contact-form .form-group input:focus,
+.contact-form .form-group textarea:focus {
   outline: none;
   border-color: #4a5fd4;
   box-shadow: 0 0 0 3px rgba(74, 95, 212, 0.1);
 }
 
-.form-group textarea {
+.contact-form .form-group textarea {
   resize: vertical;
   min-height: 120px;
 }
@@ -230,3 +230,9 @@
   }
 }
 
+/* Phones: keep both cards inside the screen */
+@media (max-width: 968px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .contact-form-section, .contact-info-section { box-sizing: border-box; min-width: 0; }
+  .contact-content-section { padding-left: 20px; padding-right: 20px; }
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import "../styles/Footer.css";
 
@@ -24,16 +25,16 @@ export default function Footer() {
           <h3>Quick Links</h3>
           <ul>
             <li>
-              <a href="#">Home</a>
+              <Link to="/" onClick={() => window.scrollTo(0, 0)}>Home</Link>
             </li>
             <li>
-              <a href="#">Features</a>
+              <Link to="/features" onClick={() => window.scrollTo(0, 0)}>Features</Link>
             </li>
             <li>
-              <a href="#">Pricing</a>
+              <Link to="/pricing" onClick={() => window.scrollTo(0, 0)}>Pricing</Link>
             </li>
             <li>
-              <a href="#">Support</a>
+              <Link to="/contact" onClick={() => window.scrollTo(0, 0)}>Support</Link>
             </li>
           </ul>
         </div>

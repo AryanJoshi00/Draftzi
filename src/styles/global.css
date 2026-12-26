@@ -312,3 +312,8 @@ body {
   backface-visibility: hidden;
   perspective: 1000px;
 }
+
+/* Phones: pages fill the screen width instead of shrinking to their content */
+@media (max-width: 768px) {
+  #root { width: 100%; min-width: 0; }
+}

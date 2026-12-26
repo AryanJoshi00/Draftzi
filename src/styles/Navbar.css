@@ -319,3 +319,6 @@
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
 }
+
+/* The phone menu must be readable over page content */
+.mobile-menu { background: #ffffff; }

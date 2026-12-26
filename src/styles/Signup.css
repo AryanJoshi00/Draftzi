@@ -595,3 +595,8 @@
     font-size: 14px;
   }
 }
+
+/* Phones: start below the fixed navbar */
+@media (max-width: 768px) {
+  .signup-container { margin-top: 70px; box-sizing: border-box; width: 100%; }
+}
