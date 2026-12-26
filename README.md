@@ -21,8 +21,8 @@ React, Vite, React Router, Framer Motion, Recharts.
 ## Run it
 
 ```bash
-git clone https://github.com/AryanJoshi00/draftzi.git
-cd draftzi
+git clone https://github.com/AryanJoshi00/Draftzi.git
+cd Draftzi
 npm install
 npm run dev
 ```
