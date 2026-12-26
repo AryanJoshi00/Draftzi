@@ -1,44 +1,26 @@
-# 📄 Draftzi – Legal Document Automation Platform
+# Draftzi
 
-**Draftzi** is an AI-powered web platform that helps users generate legally formatted documents like NDAs, rent agreements, and freelance contracts by answering a few smart, chatbot-driven questions.
+**Draft an NDA or a rent agreement by answering questions.**
 
----
+[Live demo](https://draftziwadl.vercel.app)
 
-## 🚀 Features
+A college mini project for the Web Application Development Lab. It is a front-end prototype: there is no server or account system, and what you enter stays in your browser's local storage. It is not legal advice.
 
-- ✅ User registration & login (email/password)
-- ✅ Industry-based onboarding flow
-- ✅ Chatbot interface (Zippy) to collect inputs
-- ✅ Smart template selection based on user input
-- ✅ Dynamic question flow (8–10 key questions)
-- ✅ Live preview of legal documents
-- ✅ Download as clean PDF or DOCX
-- ✅ User dashboard with document history
+## What's in it
 
----
+- Guided questions for each document type
+- Dashboard of documents you have drafted
+- Client vault and compliance calendar
 
-## 🧱 Tech Stack
+## Stack
 
-- **Frontend:** React.js / Next.js  
-- **Backend:** 
-- **Database:**   
-- **Templating:** 
-- **PDF Generation:**
+React, Vite, React Router, Framer Motion, Recharts.
 
----
-
-## 📦 Getting Started
-
-### 1. Clone the repo
+## Run it
 
 ```bash
-git clone https://github.com/AryanJoshi00/Draftzi.git
-cd Draftzi
-```
-
-### 2. Run the server locally
-
-```bash
+git clone https://github.com/AryanJoshi00/draftzi.git
+cd draftzi
 npm install
 npm run dev
 ```
