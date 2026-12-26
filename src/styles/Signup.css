@@ -72,7 +72,7 @@
   border: 2px solid #e1e5e9;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   min-width: 120px;
 }
 
@@ -95,7 +95,7 @@
   height: 300px;
   border-radius: 8px;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   background: #ffffff; /* White background for transparent PNGs */
   display: flex;
   align-items: center;
@@ -147,7 +147,7 @@
   font-weight: 700;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   min-width: 140px;
 }
 
@@ -217,7 +217,7 @@
   border: 2px solid #e1e5e9;
   border-radius: 12px;
   font-size: 16px;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   background: #ffffff;
   color: #1a1a1a;
   box-sizing: border-box;
@@ -241,7 +241,7 @@
   background-color: #ffffff;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .brand-select:hover {
@@ -263,7 +263,7 @@
   background-color: #ffffff;
   border: none;
   line-height: 1.5;
-  transition: all 0.2s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .brand-select option:hover {
@@ -365,7 +365,7 @@
   font-weight: 700;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   display: block;
   margin: 24px auto 0 auto; /* centers horizontally with more top margin */
   width: 100%;

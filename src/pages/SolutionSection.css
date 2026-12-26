@@ -5,8 +5,6 @@
   padding: 100px 24px;
   color: #fff;
   position: relative;
-  will-change: transform;
-  transition: transform 0.1s ease-out;
 }
 
 .solution-container {
@@ -14,7 +12,7 @@
   margin: 0 auto;
   opacity: 0;
   transform: translateY(50px);
-  transition: all 0.8s ease-out;
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
 }
 
 .solution-container.animate-in {

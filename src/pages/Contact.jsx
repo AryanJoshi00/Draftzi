@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FaEnvelope, FaUser, FaComment, FaPaperPlane } from "react-icons/fa";
+import { teamMembers } from "../lib/team";
 import "../styles/Contact.css";
 
 export default function Contact() {
@@ -11,29 +12,6 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
-
-  const teamMembers = [
-    {
-      name: "Aryan Joshi",
-      role: "UI/UX Developer & Co-Founder",
-      email: "aryan.joshi@djsce.ac.in"
-    },
-    {
-      name: "Jatin Gupta",
-      role: "Co-Founder",
-      email: "jatin.gupta@djsce.ac.in"
-    },
-    {
-      name: "Bhameksh Mistry",
-      role: "Frontend Engineer",
-      email: "bhameksh.mistry@djsce.ac.in"
-    },
-    {
-      name: "Kevin Savla",
-      role: "Backend Engineer",
-      email: "kevin.savla@djsce.ac.in"
-    }
-  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -150,13 +128,15 @@ export default function Contact() {
                       </div>
                       <div className="contact-details">
                         <h3 className="contact-name">{member.name}</h3>
-                        <p className="contact-role">{member.role}</p>
+                        {member.role && <p className="contact-role">{member.role}</p>}
                       </div>
                     </div>
-                    <a href={`mailto:${member.email}`} className="contact-email">
-                      <FaEnvelope />
-                      {member.email}
-                    </a>
+                    {member.email && (
+                      <a href={`mailto:${member.email}`} className="contact-email">
+                        <FaEnvelope />
+                        {member.email}
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>

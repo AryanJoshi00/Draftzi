@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getDocTypesByProfession } from "../lib/documentTypes";
 import { pressable } from "../lib/pressable";
@@ -15,10 +15,23 @@ const sections = [
 
 export default function DocumentCardScroller() {
   const navigate = useNavigate();
-  const [hoveredCard, setHoveredCard] = useState(null);
   const sectionsRef = useRef([]);
-  
+  const penRef = useRef(null);
+  const labelRef = useRef(null);
 
+  const movePen = (e) => {
+    penRef.current.style.transform = `translate(${e.clientX - 12}px, ${e.clientY - 12}px)`;
+    labelRef.current.style.transform = `translate(${e.clientX + 15}px, ${e.clientY - 15}px)`;
+  };
+  const showPen = (e) => {
+    movePen(e);
+    penRef.current.classList.add("pen-visible");
+    labelRef.current.classList.add("pen-visible");
+  };
+  const hidePen = () => {
+    penRef.current.classList.remove("pen-visible");
+    labelRef.current.classList.remove("pen-visible");
+  };
 
   useEffect(() => {
     let ticking = false;
@@ -52,23 +65,6 @@ export default function DocumentCardScroller() {
               
               // Apply smooth transform with parallax
               track.style.transform = `translateX(${translateX}px) translateZ(0)`;
-              
-              // Animate cards into view with gentler staggered delays
-              cards.forEach((card, cardIndex) => {
-                const cardProgress = Math.max(0, Math.min(1, progress - (cardIndex * 0.05)));
-                if (cardProgress > 0.2) {
-                  card.classList.add('in-view');
-                  card.style.transitionDelay = `${cardIndex * 0.08}s`;
-                } else {
-                  card.classList.remove('in-view');
-                }
-              });
-            } else {
-              // Reset cards when section is out of view
-              const cards = track.querySelectorAll('.card');
-              cards.forEach(card => {
-                card.classList.remove('in-view');
-              });
             }
           });
           ticking = false;
@@ -77,47 +73,12 @@ export default function DocumentCardScroller() {
       }
     };
 
-    const handleMouseMove = (e) => {
-      if (hoveredCard) {
-        const cursor = document.querySelector('.custom-cursor');
-        const draftText = document.querySelector('.floating-draft-text');
-        
-        if (cursor) {
-          cursor.style.left = e.clientX + 'px';
-          cursor.style.top = e.clientY + 'px';
-        }
-        
-        if (draftText) {
-          draftText.style.left = (e.clientX + 15) + 'px';
-          draftText.style.top = (e.clientY - 15) + 'px';
-        }
-      }
-    };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
-    document.addEventListener('mousemove', handleMouseMove);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      document.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [hoveredCard]);
-
-  // Give the normal cursor back when leaving the page from a hovered card
-  useEffect(() => () => document.body.classList.remove("hovering-card"), []);
-
-  const handleCardMouseEnter = (cardIndex) => {
-    // Only show custom cursor on desktop
-    if (window.innerWidth > 768) {
-      setHoveredCard(cardIndex);
-      document.body.classList.add('hovering-card');
-    }
-  };
-
-  const handleCardMouseLeave = () => {
-    setHoveredCard(null);
-    document.body.classList.remove('hovering-card');
-  };
+  }, []);
 
   // Cards move with the page scroll, so tabbing to one scrolls the page until it shows
   const handleCardFocus = (e, sectionIndex, cardIndex, count) => {
@@ -150,8 +111,9 @@ export default function DocumentCardScroller() {
                     className="card"
                     {...pressable(() => navigate("/drafting", { state: { doc: card } }))}
                     aria-label={`Draft: ${card.name}`}
-                    onMouseEnter={() => handleCardMouseEnter(`${section.id}-${cardIndex}`)}
-                    onMouseLeave={handleCardMouseLeave}
+                    onMouseEnter={showPen}
+                    onMouseMove={movePen}
+                    onMouseLeave={hidePen}
                     onFocus={(e) => handleCardFocus(e, sectionIndex, cardIndex, section.cards.length)}
                   >
                     <div className="card-icon">{card.icon}</div>
@@ -164,13 +126,9 @@ export default function DocumentCardScroller() {
         </div>
       ))}
 
-      {/* Custom cursor and floating Draft text */}
-      {hoveredCard && (
-        <>
-          <div className="custom-cursor"></div>
-          <div className="floating-draft-text">Draft →</div>
-        </>
-      )}
+      {/* Pen cursor and floating Draft text */}
+      <div className="custom-cursor" ref={penRef} aria-hidden="true"></div>
+      <div className="floating-draft-text" ref={labelRef} aria-hidden="true">Draft →</div>
     </>
   );
 }

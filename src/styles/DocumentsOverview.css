@@ -30,7 +30,7 @@
   border: 2px solid #e2e8f0;
   border-radius: 10px;
   font-size: 1rem;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   background: #ffffff;
 }
 
@@ -62,7 +62,7 @@
   font-size: 1rem;
   background: #ffffff;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   min-width: 150px;
   color: #1a1a1a; /* Ensure select text is visible */
 }
@@ -95,7 +95,7 @@
   align-items: center;
   gap: 1rem;
   border-left: 4px solid #60a5fa;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .stat-card:hover {
@@ -174,7 +174,7 @@
   grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr 1.5fr;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #f1f5f9;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   align-items: center;
 }
 
@@ -271,7 +271,7 @@
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   display: flex;
   align-items: center;
   justify-content: center;

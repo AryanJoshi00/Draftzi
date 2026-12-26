@@ -54,7 +54,7 @@
   padding: 40px;
   position: relative;
   border: 2px solid #e2e8f0;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .pricing-card:hover {
@@ -149,7 +149,7 @@
   background: #ffffff;
   color: #4a5fd4;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .plan-cta:hover {

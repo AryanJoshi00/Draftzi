@@ -97,7 +97,7 @@
   border-radius: 12px;
   font-size: 16px;
   font-family: inherit;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   background: #ffffff;
   color: #1a1a1a;
 }
@@ -127,7 +127,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
   margin-top: 8px;
 }
 
@@ -147,7 +147,7 @@
   border-radius: 16px;
   padding: 24px;
   border: 2px solid #e2e8f0;
-  transition: all 0.3s ease;
+  transition-property: transform, box-shadow, background-color, border-color, color, opacity; transition-duration: 0.15s;
 }
 
 .team-contact-card:hover {
@@ -238,3 +238,5 @@
 }
 
 .contact-form-note { margin: 12px 0 0; font-size: 0.9rem; color: #475569; overflow-wrap: anywhere; }
+
+.contact-card-header:last-child { margin-bottom: 0; }

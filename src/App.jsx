@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./styles/global.css";
 import Navbar from "./components/Navbar";
@@ -13,13 +13,16 @@ import ProfileSettings from "./components/ProfileSettings";
 import UpgradePlan from "./components/UpgradePlan";
 import AccountSettings from "./components/AccountSettings";
 import Help from "./components/Help";
-import DraftingPage from "./components/DraftingPage";
+import "./styles/DraftingPage.css"; // stays here so the stylesheet order does not change
 import Features from "./pages/Features";
 import Pricing from "./pages/Pricing";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import RouteEffects from "./components/RouteEffects";
+
+const loadDrafting = () => import("./components/DraftingPage");
+const DraftingPage = lazy(loadDrafting);
 
 function HomePage() {
   return (
@@ -79,6 +82,12 @@ function ComplianceCalendarPage() {
 }
 
 function App() {
+  // Fetch the drafting page once the first page has settled, so opening it is instant
+  useEffect(() => {
+    const timer = setTimeout(() => loadDrafting().catch(() => {}), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <Router>
       <RouteEffects />
@@ -97,7 +106,7 @@ function App() {
         <Route path="/upgrade-plan" element={<div className="client-vault-page"><Navbar /><UpgradePlan /></div>} />
         <Route path="/account-settings" element={<div className="client-vault-page"><Navbar /><AccountSettings /></div>} />
         <Route path="/help" element={<div className="client-vault-page"><Navbar /><Help /></div>} />
-        <Route path="/drafting" element={<DraftingPage />} />
+        <Route path="/drafting" element={<Suspense fallback={<Navbar />}><DraftingPage /></Suspense>} />
         <Route path="/features" element={<div className="app-wrapper"><Navbar /><main className="page-main"><Features /></main></div>} />
         <Route path="/pricing" element={<div className="app-wrapper"><Navbar /><main className="page-main"><Pricing /></main></div>} />
         <Route path="/about" element={<div className="app-wrapper"><Navbar /><main className="page-main"><About /></main></div>} />

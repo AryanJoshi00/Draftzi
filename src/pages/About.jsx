@@ -1,30 +1,8 @@
 import React from "react";
+import { teamMembers } from "../lib/team";
 import "../styles/About.css";
 
 export default function About() {
-  const teamMembers = [
-    {
-      name: "Aryan Joshi",
-      role: "UI/UX Developer & Co-Founder",
-      email: "aryan.joshi@djsce.ac.in"
-    },
-    {
-      name: "Jatin Gupta",
-      role: "Co-Founder",
-      email: "jatin.gupta@djsce.ac.in"
-    },
-    {
-      name: "Bhameksh Mistry",
-      role: "Frontend Engineer",
-      email: "bhameksh.mistry@djsce.ac.in"
-    },
-    {
-      name: "Kevin Savla",
-      role: "Backend Engineer",
-      email: "kevin.savla@djsce.ac.in"
-    }
-  ];
-
   return (
     <div className="about-page">
       <div className="about-hero">
@@ -61,10 +39,12 @@ export default function About() {
                     {member.name.charAt(0)}
                   </div>
                   <h3 className="team-member-name">{member.name}</h3>
-                  <p className="team-member-role">{member.role}</p>
-                  <a href={`mailto:${member.email}`} className="team-member-email">
-                    {member.email}
-                  </a>
+                  {member.role && <p className="team-member-role">{member.role}</p>}
+                  {member.email && (
+                    <a href={`mailto:${member.email}`} className="team-member-email">
+                      {member.email}
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

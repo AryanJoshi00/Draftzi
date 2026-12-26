@@ -81,7 +81,6 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
   border: 2px solid #e2e8f0;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
 }
 
 .team-card:hover {
@@ -183,3 +182,4 @@
   }
 }
 
+.team-card-content > :last-child { margin-bottom: 0; }
